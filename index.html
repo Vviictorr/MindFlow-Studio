@@ -10,6 +10,10 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="application-name" content="MindFlow Studio" />
   <title>MindFlow Studio — Mapas Mentales Profesionales A4</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <script src="app-core.js"></script>
 
   <!-- Tipografías Google Fonts (43 estilos: NeverMind Hand, caligrafía, escrita a mano, clásicas y modernas) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -428,7 +432,7 @@
                 <span class="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight">MindFlow Studio</span>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">A4 + PWA</span>
               </div>
-              <p class="text-xs text-slate-500">Mapas mentales estilo XMind sincronizados en la nube</p>
+              <p class="text-xs text-slate-500">Mapas mentales estilo XMind sincronizados en la nube · <span class="app-version-label font-semibold text-slate-400">MindFlow Studio v1 · 11 dic 2026</span></p>
             </div>
           </div>
 
@@ -939,6 +943,8 @@
         <span id="node-count-label">13 nodos</span>
         <span class="hidden sm:inline text-slate-300">|</span>
         <span class="hidden sm:inline text-indigo-600 font-semibold">mindflow-studio-1f083</span>
+        <span class="hidden sm:inline text-slate-300">|</span>
+        <span class="app-version-label hidden md:inline">MindFlow Studio v1 · 11 dic 2026</span>
       </div>
     </footer>
   </div>
@@ -1040,11 +1046,11 @@
       <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-200/80 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <span class="text-xs font-extrabold text-indigo-900">📲 Instalar como Aplicación Nativa (PWA)</span>
-            <p id="pwa-platform-hint" class="text-[11px] text-indigo-700 mt-0.5">Instalación directa en pantalla de inicio o escritorio con soporte offline.</p>
+            <span class="text-xs font-extrabold text-indigo-900">📲 Instalar app</span>
+            <p id="pwa-platform-hint" class="text-[11px] text-indigo-700 mt-0.5">Entra solo a la app, a pantalla completa y sin barra del navegador.</p>
           </div>
           <button id="btn-trigger-pwa-install" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm shrink-0 transition">
-            Instalar PWA
+            Instalar app
           </button>
         </div>
       </div>
@@ -1065,10 +1071,52 @@
           <p class="text-[11px] text-slate-500">Exporta los datos estructurados de tu mapa</p>
         </button>
 
+        <button id="btn-export-backup-all" type="button" class="p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-left transition space-y-1">
+          <div class="text-sm font-extrabold text-slate-800">🗄️ Copia completa (.json)</div>
+          <p class="text-[11px] text-slate-500">Exporta todos tus mapas de la cuenta</p>
+        </button>
+
+        <button id="btn-import-backup" type="button" class="p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-left transition space-y-1">
+          <div class="text-sm font-extrabold text-slate-800">📥 Importar copia (.json)</div>
+          <p class="text-[11px] text-slate-500">Restaura mapas fusionando o sobrescribiendo</p>
+        </button>
+        <input id="import-backup-file" type="file" accept="application/json,.json" class="hidden" />
+
         <button id="btn-download-standalone-html" type="button" class="p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-left transition space-y-1">
           <div class="text-sm font-extrabold text-slate-800">📦 Descargar Web App</div>
           <p class="text-[11px] text-slate-500">Archivo HTML autónomo con PWA integrada</p>
         </button>
+      </div>
+      <p class="text-[11px] text-slate-400 text-center">Versión de la app: <span class="app-version-label font-bold text-slate-500">MindFlow Studio v1 · 11 dic 2026</span></p>
+    </div>
+  </div>
+
+  <!-- Modal: cómo instalar la app -->
+  <div id="install-help-modal" class="no-print hidden fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Instalar MindFlow Studio como app</h3>
+          <p class="text-xs text-slate-500">Para que entre solo a la app, sin barra de Brave ni del navegador.</p>
+        </div>
+        <button type="button" id="btn-close-install-help" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">✕</button>
+      </div>
+      <div id="install-help-body" class="text-sm text-slate-700 space-y-2.5 leading-relaxed"></div>
+      <button type="button" id="btn-install-help-ok" class="w-full px-4 py-2.5 rounded-xl text-sm font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 transition">Entendido</button>
+    </div>
+  </div>
+
+  <!-- Modal: confirmar importación de copia -->
+  <div id="import-confirm-modal" class="no-print hidden fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">Importar copia de seguridad</h3>
+        <p id="import-confirm-text" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+      </div>
+      <div class="space-y-2">
+        <button type="button" id="btn-import-merge" class="w-full px-4 py-2.5 rounded-xl text-sm font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 transition">Fusionar con mis mapas</button>
+        <button type="button" id="btn-import-overwrite" class="w-full px-4 py-2.5 rounded-xl text-sm font-extrabold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">Sobrescribir todo</button>
+        <button type="button" id="btn-import-cancel" class="w-full px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
       </div>
     </div>
   </div>
@@ -1642,6 +1690,10 @@
       authMode: 'register',
       pendingPostAuthAction: null,
       deferredPwaPrompt: null,
+      navView: 'home',
+      savedNav: (window.MindFlowCore ? window.MindFlowCore.parseNavState(localStorage.getItem(window.MindFlowCore.NAV_GLOBAL_KEY)) : null),
+      navRestoreAttempted: false,
+      pendingImportMaps: null,
       history: [],
       future: [],
       saveTimer: null
@@ -1835,52 +1887,151 @@
         appleIcon.href = icon180;
         document.head.appendChild(appleIcon);
 
-        const manifestObj = {
-          name: 'MindFlow Studio — Mapas Mentales A4',
-          short_name: 'MindFlow',
-          start_url: location.href,
-          display: 'standalone',
-          background_color: '#eef2f6',
-          theme_color: '#4F46E5',
-          icons: [
-            { src: icon192, sizes: '192x192', type: 'image/png' },
-            { src: icon512, sizes: '512x512', type: 'image/png' }
-          ]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const manifestLink = document.createElement('link');
-        manifestLink.rel = 'manifest';
-        manifestLink.href = URL.createObjectURL(manifestBlob);
-        document.head.appendChild(manifestLink);
+        // El manifiesto ya es un archivo de verdad (manifest.json + icon.svg),
+        // enlazado en el <head>: el generado con Blob no permitía instalar
+        // como app independiente y abría dentro del navegador.
+        void icon192;
+        void icon512;
       } catch (_) {}
 
-      window.addEventListener('beforeinstallprompt', e => {
-        e.preventDefault();
-        state.deferredPwaPrompt = e;
+      // app-core.js captura beforeinstallprompt desde el <head>.
+      state.deferredPwaPrompt = window.__mfDeferredPrompt || null;
+      window.addEventListener('mf-install-available', () => {
+        state.deferredPwaPrompt = window.__mfDeferredPrompt || null;
+        updateInstallButtons();
+      });
+      window.addEventListener('mf-installed', () => {
+        state.deferredPwaPrompt = null;
+        updateInstallButtons();
+        showToast('MindFlow Studio instalada como app', 'success');
+      });
+      updateInstallButtons();
+    }
+
+    function isStandaloneApp() {
+      return window.matchMedia('(display-mode: standalone)').matches
+        || window.matchMedia('(display-mode: fullscreen)').matches
+        || window.matchMedia('(display-mode: minimal-ui)').matches
+        || window.navigator.standalone === true;
+    }
+
+    function currentInstallState() {
+      const core = window.MindFlowCore;
+      if (!core) return isStandaloneApp() ? 'installed' : 'unavailable';
+      return core.getInstallState({
+        standalone: isStandaloneApp(),
+        hasPrompt: Boolean(state.deferredPwaPrompt || window.__mfDeferredPrompt),
+        protocol: window.location.protocol
       });
     }
 
-    async function triggerPwaInstall() {
-      if (state.deferredPwaPrompt) {
-        state.deferredPwaPrompt.prompt();
-        const choice = await state.deferredPwaPrompt.userChoice;
-        state.deferredPwaPrompt = null;
-        if (choice && choice.outcome === 'accepted') {
-          showToast('MindFlow Studio instalada como PWA', 'success');
-        }
-        return;
+    function updateInstallButtons() {
+      const installed = currentInstallState() === 'installed';
+      const homeBtn = document.getElementById('btn-home-install-pwa');
+      if (homeBtn) {
+        const label = homeBtn.querySelector('span');
+        if (label) label.textContent = installed ? 'App instalada' : 'Instalar app';
+        homeBtn.disabled = installed;
+        homeBtn.classList.toggle('opacity-60', installed);
       }
+      const exportBtn = document.getElementById('btn-trigger-pwa-install');
+      if (exportBtn) {
+        exportBtn.textContent = installed ? 'App instalada' : 'Instalar app';
+        exportBtn.disabled = installed;
+        exportBtn.classList.toggle('opacity-60', installed);
+      }
+      if (dom.pwaPlatformHint) {
+        dom.pwaPlatformHint.textContent = installed
+          ? 'Ya estás dentro de la app instalada, sin barra del navegador.'
+          : 'Entra solo a la app, a pantalla completa y sin barra del navegador.';
+      }
+    }
 
+    function showInstallHelp() {
       const ua = navigator.userAgent || '';
       const isAppleMobile = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const isMacSafari = /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome/.test(ua);
-
-      if (isAppleMobile) {
-        showToast('En Safari (iPad/iPhone): pulsa Compartir (□↑) → "Añadir a pantalla de inicio"', 'info');
+      let body;
+      if (window.location.protocol === 'file:') {
+        body = '<p>Estás abriendo el archivo local descargado, y desde ahí no se puede instalar.</p>'
+          + '<p>Abre el enlace web de MindFlow Studio en Chrome y pulsa <strong>Instalar app</strong>.</p>';
+      } else if (isAppleMobile) {
+        body = '<p>En Safari (iPhone/iPad): pulsa <strong>Compartir</strong> (□↑) → <strong>«Añadir a pantalla de inicio»</strong>.</p>'
+          + '<p>Si ya tenías un acceso directo viejo, bórralo antes y vuelve a añadirlo.</p>';
       } else if (isMacSafari) {
-        showToast('En Safari (Mac): menú Archivo → "Añadir al Dock"', 'info');
+        body = '<p>En Safari (Mac): menú <strong>Archivo</strong> → <strong>«Añadir al Dock»</strong>.</p>';
       } else {
-        showToast('En Chrome/Edge: pulsa el icono de instalar (⊕) en la barra de direcciones', 'info');
+        body = '<p>En el menú del navegador (⋮) elige <strong>«Instalar app»</strong>.</p>'
+          + '<p>No uses «Añadir a pantalla de inicio»: eso solo crea un acceso directo que sigue abriéndose dentro de Brave o del navegador, con su barra.</p>'
+          + '<p>Si ya tienes un acceso directo o una instalación vieja, bórrala antes y vuelve a instalar. Si Brave sigue enseñando su interfaz, prueba con Chrome, que es el que mejor instala estas apps en Android.</p>';
+      }
+      const bodyEl = document.getElementById('install-help-body');
+      if (bodyEl) bodyEl.innerHTML = body;
+      document.getElementById('install-help-modal').classList.remove('hidden');
+    }
+
+    async function triggerPwaInstall() {
+      const installState = currentInstallState();
+      if (installState === 'installed') {
+        showToast('Ya estás dentro de la app instalada', 'info');
+        return;
+      }
+      const promptEvent = state.deferredPwaPrompt || window.__mfDeferredPrompt;
+      if (promptEvent) {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        state.deferredPwaPrompt = null;
+        window.__mfDeferredPrompt = null;
+        updateInstallButtons();
+        if (choice && choice.outcome === 'accepted') {
+          showToast('MindFlow Studio instalada como app', 'success');
+        }
+        return;
+      }
+      showInstallHelp();
+    }
+
+    /* -----------------------------------------------------------------------
+       NAVEGACIÓN PERSISTIDA: al recargar, seguir donde estabas.
+       Claves nuevas y aparte de las de los mapas (mindflow_studio_user_maps_):
+       espejo global pre-login + clave por usuario. Solo guarda vista y
+       mapId, nunca contenido de mapas.
+       ----------------------------------------------------------------------- */
+    function persistNavState(view, mapId) {
+      const core = window.MindFlowCore;
+      if (!core) return;
+      state.navView = view;
+      const nav = core.serializeNavState(view, mapId, state.user ? state.user.uid : (state.savedNav && state.savedNav.uid));
+      if (!nav) return;
+      state.savedNav = nav;
+      try {
+        localStorage.setItem(core.NAV_GLOBAL_KEY, JSON.stringify(nav));
+        if (nav.uid) localStorage.setItem(core.NAV_USER_PREFIX + nav.uid, JSON.stringify(nav));
+      } catch (_) {}
+    }
+
+    function readSavedNavForUser(uid) {
+      const core = window.MindFlowCore;
+      if (!core) return null;
+      const own = core.parseNavState(localStorage.getItem(core.NAV_USER_PREFIX + uid));
+      if (own) return own;
+      const globalNav = core.parseNavState(localStorage.getItem(core.NAV_GLOBAL_KEY));
+      if (globalNav && (!globalNav.uid || globalNav.uid === uid)) return globalNav;
+      return null;
+    }
+
+    async function restoreNavAfterLogin() {
+      if (state.navRestoreAttempted || !state.user) return;
+      state.navRestoreAttempted = true;
+      const saved = readSavedNavForUser(state.user.uid);
+      if (!saved || saved.view !== 'editor' || !saved.mapId) return;
+      const maps = await fetchUserMapsFromCloud();
+      const found = maps.find(m => m.mapId === saved.mapId);
+      if (found) {
+        openMapIntoEditor(found, false);
+        showToast('Mapa reabierto donde lo dejaste', 'info');
+      } else {
+        persistNavState('home', null);
       }
     }
 
@@ -3945,6 +4096,7 @@
         await deleteDoc(doc(db, 'users', uidStr, 'mindmaps', mapId));
       } catch (_) {}
 
+      if (state.savedNav && state.savedNav.mapId === mapId) persistNavState('home', null);
       showToast('Mapa eliminado', 'info');
       renderHomeProjects();
       if (!dom.mapsModal.classList.contains('hidden')) {
@@ -3996,6 +4148,7 @@
 
       dom.mapTitleInput.value = state.title;
       setHomeScreenVisibility(false);
+      persistNavState('editor', state.mapId);
       updateMoveAllButtonUI();
       updateUndoRedoButtons();
       renderThemesList();
@@ -4271,6 +4424,110 @@
       showToast('Copia JSON descargada', 'success');
     }
 
+    async function exportAllMapsBackup() {
+      if (!state.user) {
+        showToast('Inicia sesión para exportar la copia completa', 'info');
+        openAuthModal('login');
+        return;
+      }
+      const maps = await fetchUserMapsFromCloud();
+      let all = maps;
+      if (state.navView === 'editor' && state.tree) {
+        all = window.MindFlowCore.mergeMapLists(maps, [serializeMapForStorage()]);
+      }
+      const backup = {
+        app: 'MindFlow Studio',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        maps: all
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.download = 'mindflow-studio-copia-completa.json';
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      showToast(`Copia completa descargada (${all.length} mapas)`, 'success');
+    }
+
+    async function handleImportBackupFile(file) {
+      if (!state.user) {
+        showToast('Inicia sesión para importar la copia', 'info');
+        openAuthModal('login');
+        return;
+      }
+      let data;
+      try {
+        data = JSON.parse(await file.text());
+      } catch (_) {
+        showToast('Ese archivo no es un JSON válido', 'error');
+        return;
+      }
+      const result = window.MindFlowCore.sanitizeBackup(data);
+      if (!result.valid) {
+        showToast('La copia no contiene mapas válidos', 'error');
+        return;
+      }
+      state.pendingImportMaps = result.maps;
+      const rejectedNote = result.rejected ? ` Se descartarán ${result.rejected} mapas no válidos.` : '';
+      document.getElementById('import-confirm-text').textContent =
+        `La copia trae ${result.maps.length} mapa${result.maps.length === 1 ? '' : 's'}.${rejectedNote} `
+        + 'Fusionar añade y actualiza sin borrar nada. Sobrescribir deja tu cuenta solo con los mapas de la copia, borrando los demás.';
+      dom.exportModal.classList.add('hidden');
+      document.getElementById('import-confirm-modal').classList.remove('hidden');
+    }
+
+    async function applyImportBackup(mode) {
+      const maps = state.pendingImportMaps;
+      state.pendingImportMaps = null;
+      document.getElementById('import-confirm-modal').classList.add('hidden');
+      if (!maps || !state.user) return;
+      const uidStr = state.user.uid;
+      const existing = await fetchUserMapsFromCloud();
+      const plan = window.MindFlowCore.planImport(
+        existing.map(m => m.mapId),
+        maps.map(m => m.mapId),
+        mode
+      );
+      try {
+        for (const map of maps) {
+          const payload = Object.assign({}, map, {
+            uid: uidStr,
+            ownerEmail: state.user.email || 'Usuario'
+          });
+          await setDoc(doc(db, 'mindmaps', payload.mapId), payload, { merge: true });
+          await setDoc(doc(db, 'users', uidStr, 'mindmaps', payload.mapId), payload, { merge: true });
+        }
+        for (const mapId of plan.toDelete) {
+          await deleteDoc(doc(db, 'mindmaps', mapId));
+          await deleteDoc(doc(db, 'users', uidStr, 'mindmaps', mapId));
+        }
+        const remaining = mode === 'overwrite'
+          ? maps
+          : window.MindFlowCore.mergeMapLists(existing, maps);
+        try {
+          localStorage.setItem(LOCAL_BACKUP_PREFIX + uidStr, JSON.stringify(remaining.slice(0, 50)));
+        } catch (_) {}
+        const openImported = state.navView === 'editor'
+          ? maps.find(m => m.mapId === state.mapId)
+          : null;
+        if (openImported) {
+          openMapIntoEditor(openImported, false);
+        } else if (mode === 'overwrite' && state.navView === 'editor' && plan.toDelete.includes(state.mapId)) {
+          persistNavState('home', null);
+          setHomeScreenVisibility(true);
+        }
+        renderHomeProjects();
+        showToast(
+          mode === 'overwrite'
+            ? `Copia restaurada: ${maps.length} mapas, ${plan.toDelete.length} borrados`
+            : `Copia fusionada: ${maps.length} mapas importados`,
+          'success'
+        );
+      } catch (_) {
+        showToast('No se pudo completar la importación; revisa tu conexión', 'error');
+      }
+    }
+
     function downloadStandaloneWebApp() {
       const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -4361,13 +4618,17 @@
         if (logged && state.pendingPostAuthAction) {
           const fn = state.pendingPostAuthAction;
           state.pendingPostAuthAction = null;
+          state.navRestoreAttempted = true;
           fn();
+        } else if (logged) {
+          restoreNavAfterLogin();
         }
       });
 
       // Barra superior del editor
       document.getElementById('btn-back-home').addEventListener('click', async () => {
         await saveCurrentMapToCloud(true);
+        persistNavState('home', null);
         setHomeScreenVisibility(true);
         renderHomeProjects();
       });
@@ -4437,6 +4698,24 @@
       });
       document.getElementById('btn-export-png').addEventListener('click', exportMapToPng);
       document.getElementById('btn-export-json').addEventListener('click', exportMapToJson);
+      document.getElementById('btn-export-backup-all').addEventListener('click', exportAllMapsBackup);
+      document.getElementById('btn-import-backup').addEventListener('click', () => {
+        document.getElementById('import-backup-file').click();
+      });
+      document.getElementById('import-backup-file').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (file) handleImportBackupFile(file);
+      });
+      document.getElementById('btn-import-merge').addEventListener('click', () => applyImportBackup('merge'));
+      document.getElementById('btn-import-overwrite').addEventListener('click', () => applyImportBackup('overwrite'));
+      document.getElementById('btn-import-cancel').addEventListener('click', () => {
+        state.pendingImportMaps = null;
+        document.getElementById('import-confirm-modal').classList.add('hidden');
+      });
+      const closeInstallHelp = () => document.getElementById('install-help-modal').classList.add('hidden');
+      document.getElementById('btn-close-install-help').addEventListener('click', closeInstallHelp);
+      document.getElementById('btn-install-help-ok').addEventListener('click', closeInstallHelp);
       document.getElementById('btn-download-standalone-html').addEventListener('click', downloadStandaloneWebApp);
 
       document.querySelectorAll('.close-modal-btn').forEach(btn => {
@@ -4836,7 +5115,18 @@
           dom.templatesModal.classList.add('hidden');
           dom.mapsModal.classList.add('hidden');
           dom.exportModal.classList.add('hidden');
+          document.getElementById('install-help-modal').classList.add('hidden');
+          document.getElementById('import-confirm-modal').classList.add('hidden');
         }
+      });
+
+      const persistCurrentNav = () => {
+        if (state.navView === 'editor') persistNavState('editor', state.mapId);
+      };
+      window.addEventListener('beforeunload', persistCurrentNav);
+      window.addEventListener('pagehide', persistCurrentNav);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') persistCurrentNav();
       });
 
       window.addEventListener('resize', () => {
