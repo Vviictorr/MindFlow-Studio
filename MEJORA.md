@@ -125,3 +125,80 @@ pendiente de fusionar, y esta rama lo lleva dentro).
   pendiente de fusionar: fusionar `mejora-v1` en `main` mete las dos cosas
   de una vez. Alternativa: subirla como rama de prueba y probarla por ZIP
   (sin instalación ni service worker en ese caso).
+
+## Ronda 2 — revisión tipo XMind: buscar, notas, ramas y esquemas
+
+Rama local `mejora-v2` desde `mejora-v1`. Sin push ni fusión. Marca visible
+«MindFlow Studio v2 · 13 dic 2026» y caché `mindflow-studio-v2`, subidas a
+la vez. `firebaseConfig`, colecciones (`mindmaps`, `users/<uid>/mindmaps`),
+campos existentes y claves locales intactos. Campos nuevos solo opcionales
+dentro del nodo: `note`, `link`, `priority`, `done`; un mapa antiguo sin
+ellos carga igual y la versión anterior los conserva aunque no los enseñe.
+
+### Inventario previo (ya existía, no se ha quitado nada)
+
+Editor A4 horizontal/vertical con auto-ajuste, 6 distribuciones, arrastrar
+nodos y ramas, puntos de conexión, zoom con rueda/pellizco y desplazamiento,
+deshacer/rehacer (Ctrl+Z/Y), Tab subtema, Enter hermano, Supr, Ctrl+B,
+contraer/expandir ramas, 5 temas, 26 bocadillos, 43 fuentes, colores,
+emojis, 9 plantillas, cuentas Firebase con guardado automático y copia
+local, recarga reabriendo el mapa, instalar PWA, imprimir/PDF, PNG 2x,
+JSON del mapa, copia completa e importación fusionar/sobrescribir y HTML
+autónomo.
+
+### Qué faltaba frente a XMind y qué se ha añadido
+
+- **Buscar en el mapa** (botón 🔍 o Ctrl+F): busca en texto, notas y enlaces,
+  también en ramas contraídas; resultados con su ruta, resaltado ámbar,
+  Enter/Mayús+Enter para saltar y centrar el nodo expandiendo sus ancestros.
+- **Datos por nodo** (pestaña «Datos» y botón 📝 en la barra flotante):
+  nota larga, enlace con botón Abrir (se rechazan `javascript:` y similares),
+  prioridad Alta/Media/Baja y marca de hecho; insignias 📝🔗🔴🟠🟢✅ en el
+  nodo y texto tachado si está hecho.
+- **Ramas como en XMind:** copiar/cortar/pegar rama (Ctrl+C/X/V, pegar como
+  subtema con ids nuevos), duplicar (Ctrl+D y ⧉), promover con Mayús+Tab,
+  reordenar hermanos con Ctrl+↑/↓, navegación con flechas entre padre,
+  hijos y hermanos, F2 para editar, y editando un nodo Enter crea hermano y
+  Tab crea subtema sin soltar el teclado. Contraer/expandir todo y encajar
+  el mapa entero en pantalla (botón «Mapa» junto al zoom).
+- **Esquemas:** exportar Markdown (.md, con notas, enlaces, prioridad y
+  hechos) y OPML (.opml, para XMind); importar .md/.opml/.txt como mapa
+  nuevo. Lógica pura en `app-core.js` (`treeToMarkdown`, `treeToOpml`,
+  `parseMarkdownOutline`, `parseOpml`, `searchTree`,
+  `cloneSubtreeWithNewIds`, `countNodes`, `normalizeLink`).
+- **Inicio:** buscador de proyectos, ordenar por recientes/nombre/nº de
+  nodos, duplicar proyecto (⧉) y nº de nodos en cada tarjeta.
+- **Ayuda de atajos** (botón «?» o tecla `?`) y Ctrl+S para guardar ya.
+- **Arreglo con las reglas cerradas:** guardar, borrar e importar escriben
+  ahora en las dos rutas en paralelo (`Promise.allSettled`); si las reglas
+  deniegan una ruta (p. ej. un mapa antiguo de `mindmaps` sin dueño claro),
+  la otra ya no se queda sin hacer. Solo se avisa de fallo si fallan las dos.
+- Móvil: barra flotante del nodo deslizable sin salirse de pantalla, panel
+  de búsqueda y modal de exportar con ancho/alto acotados y scroll.
+
+### No añadido a propósito
+
+Imagen dentro del nodo (inflaría el documento de Firestore), líneas de
+relación entre ramas y marcos/resúmenes de XMind: son el siguiente salto si
+Víctor los pide, no un arreglo de esta ronda.
+
+### Pruebas
+
+- `node --check` OK: `app-core.js`, `sw.js` y el script módulo de
+  `index.html`.
+- 185 ids sin duplicados y todos los `getElementById` resuelven.
+- 13/13 pruebas de lógica pura en Node: Markdown con hechos/nota, escape
+  XML, ida y vuelta OPML con nota y enlace, parseo Markdown con nota y
+  hecho, búsqueda en nota y ruta, conteo, clon con ids nuevos, enlaces
+  peligrosos rechazados y saneado de copia conservando los campos nuevos.
+- `firebaseConfig` idéntica a `mejora-v1` (hash comparado, sin reproducirla).
+- Servidor local: raíz, `app-core.js` y `sw.js` responden 200 con la marca v2.
+
+### No probado
+
+- Capturas reales: el Chromium de este entorno no arranca headless
+  (`Hatch WebGL domain policy is required`), así que no hay captura de esta
+  ronda; queda la prueba visual de Víctor en móvil y ordenador.
+- Login/Firestore reales con las reglas cerradas, importar un OPML real de
+  XMind y el pegado entre mapas distintos (el portapapeles de rama es
+  interno de la pestaña; además se copia el esquema en texto al sistema).
