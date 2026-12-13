@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  var APP_VERSION = 'MindFlow Studio v1 · 11 dic 2026';
+  var APP_VERSION = 'MindFlow Studio v2 · 13 dic 2026';
   var NAV_GLOBAL_KEY = 'mindflow_studio_nav_v1_global';
   var NAV_USER_PREFIX = 'mindflow_studio_nav_v1_';
 
@@ -128,6 +128,154 @@
       .sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
   }
 
+
+  /* ---------- Esquema / Markdown / OPML / búsqueda (Ronda 2) ---------- */
+  function escapeXml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  }
+  function unescapeXml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'").replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(Number(n)); })
+      .replace(/&amp;/g, '&');
+  }
+  function normalizeLink(raw) {
+    var v = String(raw || '').trim();
+    if (!v) return '';
+    if (/^(javascript|data|vbscript):/i.test(v)) return '';
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v;
+    return v.slice(0, 2000);
+  }
+  function nodeLabel(node) {
+    var t = String((node && node.text) || 'Tema').trim() || 'Tema';
+    return (node && node.emoji ? node.emoji + ' ' : '') + t;
+  }
+  function flattenOutline(tree) {
+    var out = [];
+    (function walk(node, depth, path) {
+      if (!node) return;
+      var label = nodeLabel(node);
+      out.push({ id: node.id, text: String(node.text || 'Tema'), label: label, depth: depth,
+        path: path.concat(label), note: node.note || '', link: node.link || '',
+        priority: node.priority || '', done: Boolean(node.done) });
+      (node.children || []).forEach(function (c) { walk(c, depth + 1, path.concat(label)); });
+    })(tree, 0, []);
+    return out;
+  }
+  function treeToMarkdown(tree, title) {
+    var lines = ['# ' + String(title || nodeLabel(tree) || 'Mapa mental'), ''];
+    (function walk(node, depth) {
+      if (!node) return;
+      if (depth > 0) {
+        var mark = node.done ? '[x] ' : '';
+        var prio = node.priority ? ' (' + node.priority + ')' : '';
+        var link = node.link ? ' — ' + normalizeLink(node.link) : '';
+        lines.push(new Array(depth).join('  ') + '- ' + mark + nodeLabel(node) + prio + link);
+        if (node.note) lines.push(new Array(depth + 1).join('  ') + '> ' + String(node.note).replace(/\n+/g, ' '));
+      }
+      (node.children || []).forEach(function (c) { walk(c, depth + 1); });
+    })(tree, 0);
+    return lines.join('\n') + '\n';
+  }
+  function treeToOpml(tree, title) {
+    function outline(node, indent) {
+      var attrs = ' text="' + escapeXml(nodeLabel(node)) + '"';
+      if (node.note) attrs += ' _note="' + escapeXml(node.note) + '"';
+      if (node.link) attrs += ' url="' + escapeXml(normalizeLink(node.link)) + '"';
+      var kids = node.children || [];
+      if (!kids.length) return indent + '<outline' + attrs + '/>';
+      return indent + '<outline' + attrs + '>\n' +
+        kids.map(function (c) { return outline(c, indent + '  '); }).join('\n') +
+        '\n' + indent + '</outline>';
+    }
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n  <head><title>' +
+      escapeXml(title || nodeLabel(tree)) + '</title></head>\n  <body>\n' +
+      outline(tree, '    ') + '\n  </body>\n</opml>\n';
+  }
+  var idCounter = 0;
+  function freshId(prefix) {
+    idCounter += 1;
+    return (prefix || 'n_') + Date.now().toString(36) + '_' + idCounter + '_' + Math.random().toString(36).slice(2, 7);
+  }
+  function parseMarkdownOutline(text, fallbackTitle) {
+    var lines = String(text || '').split(/\r?\n/);
+    var root = null;
+    var stack = [];
+    lines.forEach(function (raw) {
+      var heading = raw.match(/^(#{1,6})\s+(.+)$/);
+      var bullet = raw.match(/^(\s*)[-*+]\s+(?:\[( |x|X)\]\s+)?(.+)$/);
+      var note = raw.match(/^\s*>\s?(.*)$/);
+      if (note && stack.length) {
+        var top = stack[stack.length - 1].node;
+        top.note = ((top.note ? top.note + '\n' : '') + note[1]).slice(0, 4000);
+        return;
+      }
+      var depth, label, done = false;
+      if (heading) { depth = heading[1].length - 1; label = heading[2].trim(); }
+      else if (bullet) { depth = Math.floor(bullet[1].replace(/\t/g, '  ').length / 2) + 1; label = bullet[3].trim(); done = /x/i.test(bullet[2] || ''); }
+      else if (raw.trim() && !root) { depth = 0; label = raw.trim(); }
+      else return;
+      label = label.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1');
+      var node = { id: freshId(), text: label.slice(0, 300) || 'Tema', emoji: '', shape: depth === 0 ? 'pill' : 'rounded', children: [] };
+      if (done) node.done = true;
+      if (!root) { root = node; stack = [{ depth: 0, node: node }]; return; }
+      while (stack.length && stack[stack.length - 1].depth >= depth) stack.pop();
+      if (!stack.length) stack = [{ depth: 0, node: root }];
+      stack[stack.length - 1].node.children.push(node);
+      stack.push({ depth: depth, node: node });
+    });
+    if (!root) root = { id: freshId(), text: fallbackTitle || 'Mapa importado', emoji: '', shape: 'pill', children: [] };
+    return root;
+  }
+  function parseOpml(text) {
+    var src = String(text || '');
+    var titleMatch = src.match(/<title>([\s\S]*?)<\/title>/i);
+    var tokens = src.match(/<outline\b[^>]*\/?>|<\/outline\s*>/gi) || [];
+    var root = null, stack = [];
+    tokens.forEach(function (tok) {
+      if (/^<\/outline/i.test(tok)) { stack.pop(); return; }
+      function attr(name) {
+        var m = tok.match(new RegExp(name + '\\s*=\\s*"([^"]*)"', 'i')) || tok.match(new RegExp(name + "\\s*=\\s*'([^']*)'", 'i'));
+        return m ? unescapeXml(m[1]) : '';
+      }
+      var node = { id: freshId(), text: (attr('text') || attr('title') || 'Tema').slice(0, 300),
+        emoji: '', shape: stack.length === 0 ? 'pill' : 'rounded', children: [] };
+      var note = attr('_note') || attr('note'); if (note) node.note = note.slice(0, 4000);
+      var link = normalizeLink(attr('url') || attr('htmlUrl')); if (link) node.link = link;
+      if (!root) root = node;
+      else if (stack.length) stack[stack.length - 1].children.push(node);
+      else root.children.push(node);
+      if (!/\/>$/.test(tok)) stack.push(node);
+    });
+    if (!root) return null;
+    return { title: titleMatch ? unescapeXml(titleMatch[1]).trim() : root.text, tree: root };
+  }
+  function cloneSubtreeWithNewIds(node) {
+    if (!node) return null;
+    var copy = JSON.parse(JSON.stringify(node));
+    (function reid(n) {
+      n.id = freshId();
+      delete n.x; delete n.y; delete n.w; delete n.h;
+      delete n.lockedW; delete n.lockedH; delete n.lockedFontSize; delete n.computedFontSize;
+      (n.children || []).forEach(reid);
+    })(copy);
+    return copy;
+  }
+  function searchTree(tree, query) {
+    var q = String(query || '').trim().toLowerCase();
+    if (!q) return [];
+    return flattenOutline(tree).filter(function (item) {
+      return (item.label + ' ' + item.note + ' ' + item.link).toLowerCase().indexOf(q) !== -1;
+    });
+  }
+  function countNodes(tree) {
+    var n = 0;
+    (function walk(node) { if (!node) return; n += 1; (node.children || []).forEach(walk); })(tree);
+    return n;
+  }
+
   var api = {
     APP_VERSION: APP_VERSION,
     NAV_GLOBAL_KEY: NAV_GLOBAL_KEY,
@@ -139,7 +287,17 @@
     sanitizeMap: sanitizeMap,
     sanitizeBackup: sanitizeBackup,
     planImport: planImport,
-    mergeMapLists: mergeMapLists
+    mergeMapLists: mergeMapLists,
+    escapeXml: escapeXml,
+    normalizeLink: normalizeLink,
+    flattenOutline: flattenOutline,
+    treeToMarkdown: treeToMarkdown,
+    treeToOpml: treeToOpml,
+    parseMarkdownOutline: parseMarkdownOutline,
+    parseOpml: parseOpml,
+    cloneSubtreeWithNewIds: cloneSubtreeWithNewIds,
+    searchTree: searchTree,
+    countNodes: countNodes
   };
 
   if (typeof module !== 'undefined' && module.exports) {

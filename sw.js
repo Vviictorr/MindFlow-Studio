@@ -2,7 +2,7 @@
    Regla de cada ronda: subir CACHE y la marca de versión visible
    («MindFlow Studio vN · fecha» en la app) a la vez, o el móvil puede
    seguir sirviendo la versión vieja sin forma de saberlo. */
-const CACHE = 'mindflow-studio-v1';
+const CACHE = 'mindflow-studio-v2';
 const LOCAL_FILES = ['./', './index.html', './app-core.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {
