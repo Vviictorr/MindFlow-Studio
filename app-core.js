@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  var APP_VERSION = 'MindFlow Studio v2 · 13 dic 2026';
+  var APP_VERSION = 'MindFlow Studio v4 · 13 dic 2026';
   var NAV_GLOBAL_KEY = 'mindflow_studio_nav_v1_global';
   var NAV_USER_PREFIX = 'mindflow_studio_nav_v1_';
 
@@ -51,7 +51,7 @@
   }
 
   /* ---------- Copia de seguridad: saneado y planificación ---------- */
-  var MAP_FIELDS = ['mapId', 'title', 'orientation', 'layout', 'hasManualDrag', 'themeId', 'fontScale', 'tree', 'updatedAt'];
+  var MAP_FIELDS = ['mapId', 'title', 'orientation', 'layout', 'hasManualDrag', 'themeId', 'fontScale', 'tree', 'relationships', 'updatedAt'];
 
   function isValidTree(node, depth, budget) {
     if (!node || typeof node !== 'object' || Array.isArray(node)) return false;
@@ -65,6 +65,30 @@
       }
     }
     return true;
+  }
+
+  // Relaciones (Ronda 4): campo opcional del mapa; se descartan las que
+  // apuntan a nodos que ya no existen o a sí mismas. Mapas antiguos: [].
+  function sanitizeRelationships(raw, tree) {
+    if (!Array.isArray(raw) || !tree) return [];
+    var ids = {};
+    (function walk(n) { if (!n) return; ids[n.id] = true; (n.children || []).forEach(walk); })(tree);
+    var seen = {}, out = [];
+    raw.slice(0, 500).forEach(function (r, i) {
+      if (!r || typeof r !== 'object') return;
+      if (typeof r.fromId !== 'string' || typeof r.toId !== 'string') return;
+      if (!ids[r.fromId] || !ids[r.toId] || r.fromId === r.toId) return;
+      var key = r.fromId + '>' + r.toId;
+      if (seen[key]) return; seen[key] = true;
+      out.push({
+        id: typeof r.id === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(r.id) ? r.id : 'rel_' + i + '_' + Math.random().toString(36).slice(2, 8),
+        fromId: r.fromId, toId: r.toId,
+        label: typeof r.label === 'string' ? r.label.slice(0, 80) : '',
+        color: /^#[0-9A-Fa-f]{6}$/.test(r.color || '') ? r.color : '#F59E0B',
+        style: ['solid', 'dashed', 'dotted'].indexOf(r.style) !== -1 ? r.style : 'dashed'
+      });
+    });
+    return out;
   }
 
   function sanitizeMap(raw) {
@@ -83,6 +107,7 @@
     map.hasManualDrag = Boolean(map.hasManualDrag);
     map.themeId = typeof map.themeId === 'string' && map.themeId ? map.themeId : 'xmind-classic';
     map.fontScale = typeof map.fontScale === 'number' && map.fontScale > 0 ? map.fontScale : 1;
+    map.relationships = sanitizeRelationships(map.relationships, map.tree);
     map.updatedAt = typeof map.updatedAt === 'number' ? map.updatedAt : Date.now();
     return map;
   }
@@ -150,7 +175,7 @@
   }
   function nodeLabel(node) {
     var t = String((node && node.text) || 'Tema').trim() || 'Tema';
-    return (node && node.emoji ? node.emoji + ' ' : '') + t;
+    return (node && (node.icon || node.emoji) ? (node.icon || node.emoji) + ' ' : '') + t;
   }
   function flattenOutline(tree) {
     var out = [];
@@ -164,7 +189,7 @@
     })(tree, 0, []);
     return out;
   }
-  function treeToMarkdown(tree, title) {
+  function treeToMarkdown(tree, title, relationships) {
     var lines = ['# ' + String(title || nodeLabel(tree) || 'Mapa mental'), ''];
     (function walk(node, depth) {
       if (!node) return;
@@ -174,25 +199,45 @@
         var link = node.link ? ' — ' + normalizeLink(node.link) : '';
         lines.push(new Array(depth).join('  ') + '- ' + mark + nodeLabel(node) + prio + link);
         if (node.note) lines.push(new Array(depth + 1).join('  ') + '> ' + String(node.note).replace(/\n+/g, ' '));
+        if (node.image && !/^data:/i.test(node.image)) lines.push(new Array(depth + 1).join('  ') + '![' + nodeLabel(node) + '](' + node.image + ')');
       }
       (node.children || []).forEach(function (c) { walk(c, depth + 1); });
     })(tree, 0);
+    var rels = sanitizeRelationships(relationships, tree);
+    if (rels.length) {
+      var byId = {};
+      flattenOutline(tree).forEach(function (it) { byId[it.id] = it.label; });
+      lines.push('', '## Relaciones', '');
+      rels.forEach(function (r) {
+        lines.push('- ' + (byId[r.fromId] || r.fromId) + ' → ' + (byId[r.toId] || r.toId) + (r.label ? ' (' + r.label + ')' : ''));
+      });
+    }
     return lines.join('\n') + '\n';
   }
-  function treeToOpml(tree, title) {
+  function treeToOpml(tree, title, relationships) {
     function outline(node, indent) {
       var attrs = ' text="' + escapeXml(nodeLabel(node)) + '"';
       if (node.note) attrs += ' _note="' + escapeXml(node.note) + '"';
       if (node.link) attrs += ' url="' + escapeXml(normalizeLink(node.link)) + '"';
+      if (node.image && !/^data:/i.test(node.image)) attrs += ' image="' + escapeXml(node.image) + '"';
       var kids = node.children || [];
       if (!kids.length) return indent + '<outline' + attrs + '/>';
       return indent + '<outline' + attrs + '>\n' +
         kids.map(function (c) { return outline(c, indent + '  '); }).join('\n') +
         '\n' + indent + '</outline>';
     }
+    var rels = sanitizeRelationships(relationships, tree);
+    var relXml = '';
+    if (rels.length) {
+      var byId = {};
+      flattenOutline(tree).forEach(function (it) { byId[it.id] = it.label; });
+      relXml = '\n    <outline text="Relaciones">' + rels.map(function (r) {
+        return '\n      <outline text="' + escapeXml((byId[r.fromId] || r.fromId) + ' → ' + (byId[r.toId] || r.toId) + (r.label ? ' (' + r.label + ')' : '')) + '"/>';
+      }).join('') + '\n    </outline>';
+    }
     return '<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n  <head><title>' +
       escapeXml(title || nodeLabel(tree)) + '</title></head>\n  <body>\n' +
-      outline(tree, '    ') + '\n  </body>\n</opml>\n';
+      outline(tree, '    ') + relXml + '\n  </body>\n</opml>\n';
   }
   var idCounter = 0;
   function freshId(prefix) {
@@ -285,6 +330,7 @@
     parseNavState: parseNavState,
     getInstallState: getInstallState,
     sanitizeMap: sanitizeMap,
+    sanitizeRelationships: sanitizeRelationships,
     sanitizeBackup: sanitizeBackup,
     planImport: planImport,
     mergeMapLists: mergeMapLists,

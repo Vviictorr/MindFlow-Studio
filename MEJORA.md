@@ -202,3 +202,105 @@ Víctor los pide, no un arreglo de esta ronda.
 - Login/Firestore reales con las reglas cerradas, importar un OPML real de
   XMind y el pegado entre mapas distintos (el portapapeles de rama es
   interno de la pestaña; además se copia el esquema en texto al sistema).
+
+## Ronda 3 — muchísimas más letras y bocadillos
+
+Rama local `mejora-v3` desde `mejora-v2` (v2 ya fusionada en `main`).
+Marca «MindFlow Studio v3 · 13 dic 2026», caché `mindflow-studio-v3`.
+Sin push ni fusión. Datos intactos: `firebaseConfig`, colecciones y campos
+sin tocar; los valores nuevos se guardan en los campos existentes
+`fontFamily` y `shape` del nodo, y los mapas antiguos cargan igual.
+
+- **Letras: de 43 a 239** (+196 de Google Fonts). Categorías con contador:
+  Escrita 37, Caligrafía 55, Moderna 42, Clásica 36, Titular/Display 53
+  (nueva) y Mono 16 (nueva; JetBrains Mono y Space Mono pasan ahí).
+  Buscador ya existente, ahora sobre el catálogo completo.
+- **Carga perezosa:** al arrancar solo se descarga Inter (antes ~40
+  familias de golpe). Cada fuente se pide a Google Fonts solo cuando se
+  usa en un nodo o su vista previa entra en pantalla
+  (IntersectionObserver), con reintento simple si la familia no tiene
+  cursiva/pesos, y remedición automática del nodo al llegar la fuente real.
+  NeverMind sigue con su fallback, como antes.
+- **Bocadillos: de 26 a 63** (+37 SVG nuevos): estrella, corazón, sol,
+  luna, corona, medalla, pentágono, triángulo, trapecio, círculo,
+  cuadrado, semicírculo, hoja, gota, huevo, blob, ondulado, festón,
+  ticket, sello postal, pergamino, libro, letrero, placa, casa, marcos
+  discontinuo/punteado, subrayador, tiza, neón, flechas izquierda/arriba/
+  abajo, bocadillo lateral izquierdo/derecho, cómic dentado y redondeado
+  asimétrico. Las formas estrechas llevan más relleno interior para que
+  el texto se lea y el tamaño se adapte al medir.
+- **Buscador de formas** por nombre/grupo, contador de formas y de letras
+  por categoría, y botones «Aplicar bocadillo/tipografía a esta rama y
+  subramas».
+- **Rendimiento del inspector:** las galerías de formas y letras ya no se
+  reconstruyen en cada repintado (caché por búsqueda/categoría/actual),
+  importante con 239 letras y 63 formas.
+
+Verificación: `node --check` en `app-core.js`, `sw.js` y el módulo de
+`index.html`; 189 ids HTML sin duplicados y todos los `getElementById`
+resuelven; harness en Node con los catálogos reales: 63 formas y 239
+letras únicas, SVG válido sin NaN en 4 tamaños por forma; servidor local
+200 con marca v3 y caché v3; diff sin cambios en Firebase.
+No probado: captura visual (sin Chromium en este entorno), login/Firestore
+reales y descarga real de cada fuente nueva (se asume el catálogo público
+de Google Fonts; si una familia fallara, el nodo cae al fallback y la app
+sigue funcionando).
+
+Recomendado para otra ronda: imagen/icono en el nodo, líneas de relación
+y marcos/resúmenes estilo XMind, temas nuevos aprovechando las formas,
+fuentes recientes/favoritas y vista previa con el texto del nodo.
+
+## Ronda 4 — imagen/icono en el nodo y líneas de relación
+
+Rama local `mejora-v4` desde `mejora-v3` (v3 aún sin fusionar; esta ronda la
+incluye). Marca «MindFlow Studio v4 · 13 dic 2026», caché
+`mindflow-studio-v4`. Sin push ni fusión. Víctor dio visto bueno explícito
+para trabajar sobre el código. Datos intactos: `firebaseConfig` idéntica
+(hash comparado), colecciones `mindmaps` y `users/<uid>/mindmaps` y campos
+existentes sin tocar. Campos nuevos, todos opcionales: `node.image`,
+`node.imageSize`, `node.icon` y `relationships[]` en el documento del mapa.
+Un mapa antiguo sin ellos carga igual (relaciones = []).
+
+- **Imagen en el nodo** (pestaña «Imagen» y botón 🖼️ en la barra flotante):
+  subir foto del móvil u ordenador, reducida en el navegador a 512 px como
+  máximo y recomprimida hasta quedar por debajo de ~380 000 caracteres de
+  data URL, con aviso si aun así pesa mucho y tamaño aproximado en KB;
+  también URL https de imagen. Miniatura redondeada junto al texto, tamaño
+  ajustable 28–96 px, vista previa y quitar imagen. El nodo se remide para
+  que la foto quepa. Si la URL falla, la miniatura se oculta y el nodo sigue.
+- **Icono en el nodo** (pestaña «Icono»): catálogo buscable de 140 iconos
+  con palabras clave en español (deporte, dinero, idea…), guardado en
+  `node.icon`; convive con el emoji antiguo (al poner icono se limpia el
+  emoji y viceversa, para no duplicar). La paleta rápida flotante sigue.
+- **Líneas de relación estilo XMind**: botón ⛓️ en la barra flotante o
+  «Conectar este nodo con otro…» en Datos; modo conectar con aviso y
+  Cancelar/Esc, tocar el nodo destino crea la línea (sin duplicados ni
+  autorrelaciones). Curva arqueada con flecha, distinta de las ramas,
+  etiqueta editable sobre la línea, color y estilo
+  continua/discontinua/punteada, lista de relaciones del nodo en Datos,
+  tocar la línea o su etiqueta la selecciona y abre su editor, borrarla
+  desde ahí. Se redibuja al mover nodos y con zoom/pan (va en la hoja).
+  Criterio con ramas contraídas: si un extremo está dentro de una rama
+  contraída, la línea se ancla al ancestro visible que lo contiene; si
+  ambos extremos caen en el mismo nodo visible, no se dibuja.
+- **Coherencia**: deshacer/rehacer incluye las relaciones; borrar o cortar
+  una rama poda sus relaciones; duplicar proyecto y copia completa/JSON las
+  conservan; importar copia sanea relaciones (fuera las que apuntan a nodos
+  inexistentes). Markdown y OPML añaden sección «Relaciones» e imagen por
+  URL (las fotos subidas en data URL no se incrustan en el esquema). PNG
+  dibuja las relaciones con flecha y etiqueta; la foto del nodo sale como
+  🖼️ en el PNG (no se incrusta la foto real en esta ronda).
+
+Verificación: `node --check` en `app-core.js`, `sw.js` y el módulo de
+`index.html`; 218 ids sin duplicados reales y todos los `getElementById`
+resuelven; tests de lógica pura en Node (saneado de relaciones, duplicados,
+autorrelación, Markdown/OPML con relaciones e imagen URL, data URL fuera
+del esquema, copia antigua sin relaciones); servidor local 200 en raíz,
+`app-core.js` y `sw.js` con marca y caché v4; tamaños index.html 327 947,
+app-core.js 17 130, sw.js 1 832 bytes.
+
+No probado: captura visual ni interacción real en navegador (sin Chromium
+en este entorno), subida de foto real desde el móvil, login/Firestore
+reales con las reglas cerradas y peso real de un mapa con muchas fotos en
+Firestore (cada foto reducida suma al documento, duplicado en las dos
+rutas; con muchas fotos convendría Firebase Storage en otra ronda).

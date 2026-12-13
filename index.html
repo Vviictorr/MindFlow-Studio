@@ -15,10 +15,11 @@
   <link rel="apple-touch-icon" href="icon.svg" />
   <script src="app-core.js"></script>
 
-  <!-- Tipografías Google Fonts (43 estilos: NeverMind Hand, caligrafía, escrita a mano, clásicas y modernas) -->
+  <!-- Tipografías: solo Inter al arrancar; el resto del catálogo se carga
+       perezosamente al usarse o al verse su vista previa (ensureFontLoaded). -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alex+Brush&family=Allura&family=Amatic+SC:wght@400;700&family=Anton&family=Architects+Daughter&family=Bebas+Neue&family=Caveat:wght@500;700&family=Cinzel:wght@500;700&family=Courgette&family=DM+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Dancing+Script:wght@500;700&family=Great+Vibes&family=Indie+Flower&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Kalam:wght@400;700&family=Kaushan+Script&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Marck+Script&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&family=Oswald:wght@500;600;700&family=Pacifico&family=Parisienne&family=Patrick+Hand&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:ital,wght@0,400;0,600;0,700;1,400&family=Quicksand:wght@500;600;700&family=Raleway:ital,wght@0,400;0,600;0,700;1,400&family=Roboto+Slab:wght@400;600;700&family=Rubik:ital,wght@0,400;0,600;0,700;1,400&family=Sacramento&family=Satisfy&family=Shadows+Into+Light&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Tangerine:wght@400;700&family=Yellowtail&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -264,7 +265,7 @@
       z-index: 45;
     }
 
-    /* Fondo vectorial SVG para los 26 estilos de bocadillo */
+    /* Fondo vectorial SVG para los estilos de bocadillo */
     .node-shape-svg {
       position: absolute;
       inset: 0;
@@ -311,6 +312,11 @@
     .node-badges { position:absolute; top:-9px; right:-4px; display:flex; gap:2px; z-index:5; pointer-events:none; }
     .node-badge { font-size:10px; line-height:1; background:#fff; border:1px solid #E2E8F0; border-radius:999px; padding:2px 4px; box-shadow:0 1px 3px rgba(15,23,42,.18); }
     .node-done-text { text-decoration: line-through; opacity:.65; }
+    .node-image-thumb { border-radius:10px; object-fit:cover; flex:0 0 auto; box-shadow:0 1px 4px rgba(15,23,42,.25); background:#fff; }
+    .node-icon-mark { flex:0 0 auto; line-height:1; }
+    .relationship-path { pointer-events:stroke; cursor:pointer; }
+    .relationship-label { pointer-events:all; cursor:pointer; paint-order:stroke; stroke:#fff; stroke-width:4px; stroke-linejoin:round; font-family:Inter,system-ui,sans-serif; font-weight:700; }
+    .connecting-node { outline:3px solid #F59E0B !important; outline-offset:3px; }
     #floating-node-toolbar { max-width: calc(100vw - 16px); overflow-x:auto; scrollbar-width:none; }
     #floating-node-toolbar::-webkit-scrollbar { display:none; }
     .collapse-btn:hover {
@@ -438,7 +444,7 @@
                 <span class="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight">MindFlow Studio</span>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">A4 + PWA</span>
               </div>
-              <p class="text-xs text-slate-500">Mapas mentales estilo XMind sincronizados en la nube · <span class="app-version-label font-semibold text-slate-400">MindFlow Studio v2 · 13 dic 2026</span></p>
+              <p class="text-xs text-slate-500">Mapas mentales estilo XMind sincronizados en la nube · <span class="app-version-label font-semibold text-slate-400">MindFlow Studio v4 · 13 dic 2026</span></p>
             </div>
           </div>
 
@@ -709,6 +715,8 @@
             ✕ Quitar emoji
           </button>
           <button id="ctx-note-btn" type="button" class="p-1.5 rounded-xl text-slate-600 hover:bg-slate-100 transition text-sm leading-none" title="Nota, enlace y prioridad">📝</button>
+          <button id="ctx-image-btn" type="button" class="p-1.5 rounded-xl text-slate-600 hover:bg-slate-100 transition text-sm leading-none" title="Imagen o icono del nodo">🖼️</button>
+          <button id="ctx-connect-btn" type="button" class="p-1.5 rounded-xl text-slate-600 hover:bg-slate-100 transition text-sm leading-none" title="Línea de relación con otro nodo">⛓️</button>
           <button id="ctx-duplicate-btn" type="button" class="p-1.5 rounded-xl text-slate-600 hover:bg-slate-100 transition text-sm leading-none" title="Duplicar rama (Ctrl+D)">⧉</button>
           <button id="ctx-delete-node" type="button" class="p-1.5 rounded-xl text-rose-600 hover:bg-rose-50 transition" title="Eliminar nodo">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
@@ -737,6 +745,11 @@
           </div>
           <p id="map-search-status" class="text-[11px] text-slate-500 px-0.5">Escribe para buscar en todo el mapa, también en ramas contraídas.</p>
           <div id="map-search-results" class="max-h-56 overflow-y-auto space-y-1"></div>
+        </div>
+
+        <div id="connect-mode-banner" class="no-print hidden absolute top-3 left-1/2 -translate-x-1/2 z-40 bg-amber-500 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-3 max-w-[94%]">
+          <span id="connect-mode-text">Toca el nodo destino de la relación</span>
+          <button id="btn-cancel-connect" type="button" class="px-2.5 py-1 rounded-lg bg-white text-amber-700 font-extrabold">Cancelar</button>
         </div>
 
         <!-- Controles Flotantes de Zoom (Inferior Izquierda) -->
@@ -805,15 +818,16 @@
           </div>
 
           <!-- Pestañas internas -->
-          <div class="grid grid-cols-5 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+          <div class="grid grid-cols-3 sm:grid-cols-6 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
             <button type="button" data-style-tab="shape" class="style-tab-btn py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition">Bocadillo</button>
             <button type="button" data-style-tab="color" class="style-tab-btn py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Color</button>
             <button type="button" data-style-tab="font" class="style-tab-btn py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Letra</button>
-            <button type="button" data-style-tab="emoji" class="style-tab-btn py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Emoji</button>
+            <button type="button" data-style-tab="emoji" class="style-tab-btn py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Icono</button>
+            <button type="button" data-style-tab="image" class="style-tab-btn py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Imagen</button>
             <button type="button" data-style-tab="data" class="style-tab-btn py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Datos</button>
           </div>
 
-          <!-- SUBPANEL A: 26 Estilos de Bocadillo + Puntos de Conexión + Tamaño -->
+          <!-- SUBPANEL A: Estilos de Bocadillo + Puntos de Conexión + Tamaño -->
           <div id="tab-panel-shape" class="space-y-3">
             <!-- Control de Múltiples Puntos de Salida / Entrada -->
             <div class="p-2.5 rounded-xl bg-orange-50/75 border border-orange-200/80 space-y-1.5">
@@ -829,10 +843,12 @@
             </div>
 
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-semibold text-slate-500">26 Formas de Bocadillo</span>
+              <span id="bubble-shapes-count" class="text-[11px] font-semibold text-slate-500">Formas de Bocadillo</span>
               <span id="current-shape-name" class="text-[11px] font-bold text-indigo-600">Píldora</span>
             </div>
-            <div id="bubble-shapes-grid" class="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+            <input id="shape-search-input" type="text" placeholder="Buscar forma (ej. estrella, nube, ticket)…" class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 border border-slate-200 outline-none focus:border-indigo-500" />
+            <div id="bubble-shapes-grid" class="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
+            <button id="btn-apply-shape-subtree" type="button" class="w-full py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Aplicar bocadillo a esta rama y subramas</button>
 
             <!-- Editor de Tamaño del Bocadillo -->
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
@@ -905,7 +921,7 @@
             </div>
           </div>
 
-          <!-- SUBPANEL C: 43 Estilos de Letra + Tamaño Automático/Manual + Negrita -->
+          <!-- SUBPANEL C: Estilos de Letra + Tamaño Automático/Manual + Negrita -->
           <div id="tab-panel-font" class="hidden space-y-2.5">
             <!-- Control de Tamaño de Letra -->
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
@@ -931,11 +947,13 @@
 
             <!-- Filtros por categoría de letra -->
             <div class="flex flex-wrap gap-1">
-              <button type="button" data-font-cat="all" class="font-cat-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-indigo-600 text-white transition">Todas (43)</button>
+              <button type="button" data-font-cat="all" class="font-cat-btn px-2 py-1 rounded-lg text-[10px] font-bold bg-indigo-600 text-white transition">Todas</button>
               <button type="button" data-font-cat="handwriting" class="font-cat-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">✍️ Escrita</button>
               <button type="button" data-font-cat="calligraphy" class="font-cat-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">✒️ Caligrafía</button>
               <button type="button" data-font-cat="modern" class="font-cat-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Moderna</button>
               <button type="button" data-font-cat="classic" class="font-cat-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Clásica</button>
+              <button type="button" data-font-cat="display" class="font-cat-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🎪 Titular</button>
+              <button type="button" data-font-cat="mono" class="font-cat-btn px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">⌨️ Mono</button>
             </div>
 
             <!-- Buscador + Negrita + Cursiva -->
@@ -949,8 +967,11 @@
               </button>
             </div>
 
-            <div id="font-families-list" class="space-y-1 max-h-48 overflow-y-auto pr-0.5"></div>
+            <div id="font-families-list" class="space-y-1 max-h-56 overflow-y-auto pr-0.5"></div>
 
+            <button id="btn-apply-font-subtree" type="button" class="w-full py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Aplicar tipografía a esta rama y subramas
+            </button>
             <button id="btn-apply-font-all" type="button" class="w-full py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
               Aplicar tipografía a todo el mapa
             </button>
@@ -960,9 +981,36 @@
           <div id="tab-panel-emoji" class="hidden space-y-2.5">
             <button id="btn-clear-node-emoji" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition flex items-center justify-center gap-1.5">
               <span>🚫</span>
-              <span>Quitar emoji del nodo</span>
+              <span>Quitar icono / emoji del nodo</span>
             </button>
-            <div id="inspector-emoji-grid" class="grid grid-cols-6 gap-1.5 max-h-52 overflow-y-auto"></div>
+            <input id="icon-search-input" type="search" placeholder="Buscar icono (ej. deporte, dinero, idea)…" class="w-full px-2.5 py-2 rounded-xl text-xs border border-slate-200 outline-none focus:border-indigo-500" />
+            <p id="icon-catalog-count" class="text-[10px] font-semibold text-slate-500"></p>
+            <div id="inspector-emoji-grid" class="grid grid-cols-6 gap-1.5 max-h-64 overflow-y-auto"></div>
+          </div>
+
+          <!-- SUBPANEL F: Imagen del nodo -->
+          <div id="tab-panel-image" class="hidden space-y-3">
+            <div id="node-image-preview-wrap" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-2 text-center">
+              <img id="node-image-preview" alt="Imagen del nodo" class="max-h-36 mx-auto rounded-xl object-contain" />
+              <p id="node-image-size-label" class="text-[10px] font-semibold text-slate-500 mt-1"></p>
+            </div>
+            <label class="block w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 text-center cursor-pointer transition">
+              📷 Subir foto del móvil u ordenador
+              <input id="node-image-file" type="file" accept="image/*" class="hidden" />
+            </label>
+            <p class="text-[10px] leading-snug text-slate-500">La foto se reduce en tu navegador a 512 px como máximo antes de guardarse, para no inflar el mapa. Si aun así pesa mucho, te avisamos.</p>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1" for="node-image-url">O pega la URL de una imagen</label>
+              <div class="flex gap-1.5">
+                <input id="node-image-url" type="url" inputmode="url" placeholder="https://…/foto.jpg" maxlength="2000" class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs border border-slate-200 outline-none focus:border-indigo-500" />
+                <button id="btn-apply-node-image-url" type="button" class="px-3 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200">Poner</button>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1"><span>Tamaño en el nodo</span><span id="node-image-scale-label">44 px</span></div>
+              <input id="node-image-size" type="range" min="28" max="96" step="4" value="44" class="w-full accent-indigo-600" />
+            </div>
+            <button id="btn-remove-node-image" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200">Quitar imagen del nodo</button>
           </div>
 
           <!-- SUBPANEL E: Nota, enlace, prioridad y hecho -->
@@ -994,6 +1042,32 @@
                 <input id="node-done-checkbox" type="checkbox" class="w-4 h-4 accent-emerald-600" /> ✅ Hecho
               </label>
             </div>
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold text-slate-700">⛓️ Líneas de relación</span>
+                <span id="relationship-count" class="text-[10px] font-bold text-slate-500"></span>
+              </div>
+              <button id="btn-start-connect" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-extrabold text-white bg-amber-500 hover:bg-amber-600 transition">Conectar este nodo con otro…</button>
+              <p class="text-[10px] leading-snug text-slate-500">Después toca el nodo destino. Si un extremo está dentro de una rama contraída, la línea se ancla a la rama visible que lo contiene.</p>
+              <div id="relationship-editor" class="hidden rounded-2xl border border-amber-200 bg-amber-50/70 p-2.5 space-y-2">
+                <p id="relationship-editor-title" class="text-[11px] font-extrabold text-amber-900"></p>
+                <input id="relationship-label-input" type="text" maxlength="80" placeholder="Etiqueta de la línea (opcional)" class="w-full px-2.5 py-2 rounded-xl text-xs border border-amber-200 bg-white outline-none focus:border-amber-500" />
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="text-[10px] font-bold text-slate-600">Color
+                    <input id="relationship-color-input" type="color" value="#F59E0B" class="mt-1 w-full h-9 rounded-xl border border-slate-200 bg-white cursor-pointer" />
+                  </label>
+                  <label class="text-[10px] font-bold text-slate-600">Estilo
+                    <select id="relationship-style-select" class="mt-1 w-full px-2 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white outline-none">
+                      <option value="solid">Continua</option>
+                      <option value="dashed">Discontinua</option>
+                      <option value="dotted">Punteada</option>
+                    </select>
+                  </label>
+                </div>
+                <button id="btn-delete-relationship" type="button" class="w-full py-2 rounded-xl text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200">Borrar esta relación</button>
+              </div>
+              <div id="relationship-list" class="space-y-1.5"></div>
+            </div>
             <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-100">
               <button id="btn-collapse-all" type="button" class="py-2 px-2 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Contraer todo</button>
               <button id="btn-expand-all" type="button" class="py-2 px-2 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Expandir todo</button>
@@ -1016,7 +1090,7 @@
         <span class="hidden sm:inline text-slate-300">|</span>
         <span class="hidden sm:inline text-indigo-600 font-semibold">mindflow-studio-1f083</span>
         <span class="hidden sm:inline text-slate-300">|</span>
-        <span class="app-version-label hidden md:inline">MindFlow Studio v2 · 13 dic 2026</span>
+        <span class="app-version-label hidden md:inline">MindFlow Studio v4 · 13 dic 2026</span>
       </div>
     </footer>
   </div>
@@ -1175,7 +1249,7 @@
           <p class="text-[11px] text-slate-500">Archivo HTML autónomo con PWA integrada</p>
         </button>
       </div>
-      <p class="text-[11px] text-slate-400 text-center">Versión de la app: <span class="app-version-label font-bold text-slate-500">MindFlow Studio v2 · 13 dic 2026</span></p>
+      <p class="text-[11px] text-slate-400 text-center">Versión de la app: <span class="app-version-label font-bold text-slate-500">MindFlow Studio v4 · 13 dic 2026</span></p>
     </div>
   </div>
 
@@ -1224,6 +1298,7 @@
         <div><dt class="inline font-extrabold">Ctrl+C / X / V</dt><dd class="inline"> — copiar, cortar y pegar rama · </dd><dt class="inline font-extrabold">Ctrl+D</dt><dd class="inline"> — duplicar</dd></div>
         <div><dt class="inline font-extrabold">Ctrl+Z / Ctrl+Y</dt><dd class="inline"> — deshacer / rehacer · </dd><dt class="inline font-extrabold">Ctrl+B</dt><dd class="inline"> — negrita</dd></div>
         <div><dt class="inline font-extrabold">Ctrl+F</dt><dd class="inline"> — buscar en el mapa · </dd><dt class="inline font-extrabold">Ctrl+S</dt><dd class="inline"> — guardar ahora</dd></div>
+        <div><dt class="inline font-extrabold">⛓️ en la barra del nodo</dt><dd class="inline"> — línea de relación con otro nodo · </dd><dt class="inline font-extrabold">🖼️</dt><dd class="inline"> — imagen del nodo</dd></div>
         <div><dt class="inline font-extrabold">Rueda / pellizco</dt><dd class="inline"> — zoom · arrastrar el fondo — desplazar la hoja</dd></div>
       </dl>
       <button type="button" id="btn-shortcuts-ok" class="w-full px-4 py-2.5 rounded-xl text-sm font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 transition">Entendido</button>
@@ -1330,32 +1405,69 @@
     ];
 
     const BUBBLE_SHAPES = [
-      { id: 'rounded', label: 'Rect. Redondeado' },
-      { id: 'pill', label: 'Píldora / Cápsula' },
-      { id: 'rect', label: 'Rectángulo Recto' },
-      { id: 'underline', label: 'Línea Orgánica' },
-      { id: 'speech-left', label: 'Bocadillo Izq.' },
-      { id: 'speech-center', label: 'Bocadillo Centro' },
-      { id: 'speech-right', label: 'Bocadillo Der.' },
-      { id: 'speech-top', label: 'Bocadillo Sup.' },
-      { id: 'thought', label: 'Pensamiento' },
-      { id: 'cloud', label: 'Nube de Ideas' },
-      { id: 'burst', label: 'Explosión' },
-      { id: 'hexagon', label: 'Hexágono' },
-      { id: 'octagon', label: 'Octágono' },
-      { id: 'diamond', label: 'Rombo / Diamante' },
-      { id: 'shield', label: 'Escudo' },
-      { id: 'tag', label: 'Etiqueta / Bandera' },
-      { id: 'chevron', label: 'Flecha / Chevron' },
-      { id: 'ribbon', label: 'Cinta / Banner' },
-      { id: 'parallelogram', label: 'Paralelogramo' },
-      { id: 'ellipse', label: 'Óvalo / Elipse' },
-      { id: 'arch', label: 'Cúpula / Arco' },
-      { id: 'folder', label: 'Carpeta / Pestaña' },
-      { id: 'sticky', label: 'Nota Adhesiva' },
-      { id: 'double-frame', label: 'Doble Marco' },
-      { id: 'brackets', label: 'Corchetes [ ]' },
-      { id: 'braces', label: 'Llaves { }' }
+      { id: 'rounded', label: 'Rect. Redondeado', group: 'clasicas' },
+      { id: 'pill', label: 'Píldora / Cápsula', group: 'clasicas' },
+      { id: 'rect', label: 'Rectángulo Recto', group: 'clasicas' },
+      { id: 'underline', label: 'Línea Orgánica', group: 'clasicas' },
+      { id: 'speech-left', label: 'Bocadillo Izq.', group: 'clasicas' },
+      { id: 'speech-center', label: 'Bocadillo Centro', group: 'clasicas' },
+      { id: 'speech-right', label: 'Bocadillo Der.', group: 'clasicas' },
+      { id: 'speech-top', label: 'Bocadillo Sup.', group: 'clasicas' },
+      { id: 'thought', label: 'Pensamiento', group: 'clasicas' },
+      { id: 'cloud', label: 'Nube de Ideas', group: 'clasicas' },
+      { id: 'burst', label: 'Explosión', group: 'clasicas' },
+      { id: 'hexagon', label: 'Hexágono', group: 'clasicas' },
+      { id: 'octagon', label: 'Octágono', group: 'clasicas' },
+      { id: 'diamond', label: 'Rombo / Diamante', group: 'clasicas' },
+      { id: 'shield', label: 'Escudo', group: 'clasicas' },
+      { id: 'tag', label: 'Etiqueta / Bandera', group: 'clasicas' },
+      { id: 'chevron', label: 'Flecha / Chevron', group: 'clasicas' },
+      { id: 'ribbon', label: 'Cinta / Banner', group: 'clasicas' },
+      { id: 'parallelogram', label: 'Paralelogramo', group: 'clasicas' },
+      { id: 'ellipse', label: 'Óvalo / Elipse', group: 'clasicas' },
+      { id: 'arch', label: 'Cúpula / Arco', group: 'clasicas' },
+      { id: 'folder', label: 'Carpeta / Pestaña', group: 'clasicas' },
+      { id: 'sticky', label: 'Nota Adhesiva', group: 'clasicas' },
+      { id: 'double-frame', label: 'Doble Marco', group: 'clasicas' },
+      { id: 'brackets', label: 'Corchetes [ ]', group: 'clasicas' },
+      { id: 'braces', label: 'Llaves { }', group: 'clasicas' },
+      { id: 'star', label: 'Estrella', group: 'divertidas' },
+      { id: 'heart', label: 'Corazón', group: 'divertidas' },
+      { id: 'sun', label: 'Sol', group: 'divertidas' },
+      { id: 'moon', label: 'Luna', group: 'divertidas' },
+      { id: 'crown', label: 'Corona', group: 'divertidas' },
+      { id: 'medal', label: 'Medalla', group: 'divertidas' },
+      { id: 'pentagon', label: 'Pentágono', group: 'geometricas' },
+      { id: 'triangle', label: 'Triángulo', group: 'geometricas' },
+      { id: 'trapezoid', label: 'Trapecio', group: 'geometricas' },
+      { id: 'circle', label: 'Círculo', group: 'geometricas' },
+      { id: 'square', label: 'Cuadrado', group: 'geometricas' },
+      { id: 'semicircle', label: 'Semicírculo', group: 'geometricas' },
+      { id: 'leaf', label: 'Hoja', group: 'organicas' },
+      { id: 'drop', label: 'Gota', group: 'organicas' },
+      { id: 'egg', label: 'Huevo', group: 'organicas' },
+      { id: 'blob', label: 'Mancha / Blob', group: 'organicas' },
+      { id: 'wavy', label: 'Ondulado', group: 'organicas' },
+      { id: 'scallop', label: 'Festón', group: 'organicas' },
+      { id: 'ticket', label: 'Entrada / Ticket', group: 'papel' },
+      { id: 'stamp', label: 'Sello postal', group: 'papel' },
+      { id: 'scroll', label: 'Pergamino', group: 'papel' },
+      { id: 'book', label: 'Libro', group: 'papel' },
+      { id: 'signpost', label: 'Letrero', group: 'papel' },
+      { id: 'plaque', label: 'Placa', group: 'papel' },
+      { id: 'house', label: 'Casa', group: 'papel' },
+      { id: 'frame-dashed', label: 'Marco discontinuo', group: 'marcos' },
+      { id: 'frame-dotted', label: 'Marco punteado', group: 'marcos' },
+      { id: 'highlight', label: 'Subrayador', group: 'marcos' },
+      { id: 'chalk', label: 'Tiza', group: 'marcos' },
+      { id: 'neon', label: 'Neón', group: 'marcos' },
+      { id: 'arrow-left', label: 'Flecha izquierda', group: 'flechas' },
+      { id: 'arrow-up', label: 'Flecha arriba', group: 'flechas' },
+      { id: 'arrow-down', label: 'Flecha abajo', group: 'flechas' },
+      { id: 'speech-side-left', label: 'Bocadillo lateral izq.', group: 'bocadillos' },
+      { id: 'speech-side-right', label: 'Bocadillo lateral der.', group: 'bocadillos' },
+      { id: 'comic', label: 'Cómic dentado', group: 'bocadillos' },
+      { id: 'rounded-asym', label: 'Redondeado asimétrico', group: 'geometricas' }
     ];
 
     const FONT_FAMILIES = [
@@ -1411,6 +1523,17 @@
       { id: 'Space Mono', label: 'Space Mono', tag: 'Retro Tech', category: 'classic', stack: "'Space Mono', monospace" }
     ];
 
+
+    // Catálogo ampliado v3: se añade al existente sin cambiar ids antiguos.
+    // Las fuentes nuevas se cargan perezosamente (ensureFontLoaded), no al arrancar.
+    ['Caveat Brush', 'Coming Soon', 'Covered By Your Grace', 'Crafty Girls', 'Gloria Hallelujah', 'Gochi Hand', 'Handlee', 'Just Another Hand', 'Neucha', 'Nothing You Could Do', 'Reenie Beanie', 'Rock Salt', 'Schoolbell', 'Short Stack', 'Sue Ellen Francisco', 'Walter Turncoat', 'Gaegu', 'Gamja Flower', 'Hi Melody', 'Nanum Pen Script', 'Nanum Brush Script', 'Dekko', 'Itim', 'Sriracha', 'Chilanka', 'Single Day'].forEach(name => FONT_FAMILIES.push({ id: name, label: name, tag: 'Escrita a mano', category: 'handwriting', stack: `'${name}', cursive` }));
+    ['Aguafina Script', 'Arizonia', 'Bilbo Swash Caps', 'Calligraffitti', 'Cedarville Cursive', 'Clicker Script', 'Condiment', 'Damion', 'Euphoria Script', 'Herr Von Muellerhoff', 'Italianno', 'Jim Nightshade', 'Julee', 'Kristi', 'La Belle Aurore', 'Meddon', 'Montez', 'Mr Dafoe', 'Norican', 'Petit Formal Script', 'Pinyon Script', 'Qwigley', 'Rochester', 'Rouge Script', 'Ruthie', 'Sofia', 'Stalemate', 'Style Script', 'WindSong', 'Zeyada', 'Ms Madi', 'Corinthia', 'Luxurious Script', 'Fleur De Leah', 'Island Moments', 'Carattere', 'Ephesis', 'Festive', 'Moon Dance', 'Oleo Script', 'Lobster Two', 'Berkshire Swash'].forEach(name => FONT_FAMILIES.push({ id: name, label: name, tag: 'Caligrafía', category: 'calligraphy', stack: `'${name}', cursive` }));
+    ['Roboto', 'Open Sans', 'Lato', 'Source Sans 3', 'Work Sans', 'Public Sans', 'Manrope', 'Outfit', 'Plus Jakarta Sans', 'Sora', 'Space Grotesk', 'Lexend', 'Figtree', 'Onest', 'Urbanist', 'Karla', 'Mulish', 'Barlow', 'Cabin', 'Hind', 'Josefin Sans', 'Abel', 'Archivo', 'Chivo', 'Exo 2', 'Titillium Web', 'Questrial', 'Varela Round', 'Comfortaa', 'Fredoka', 'Baloo 2'].forEach(name => FONT_FAMILIES.push({ id: name, label: name, tag: 'Moderna sans', category: 'modern', stack: `'${name}', sans-serif` }));
+    ['PT Serif', 'Noto Serif', 'Source Serif 4', 'Crimson Pro', 'EB Garamond', 'Cormorant Garamond', 'Spectral', 'Bitter', 'Arvo', 'Zilla Slab', 'Josefin Slab', 'Vidaloka', 'Old Standard TT', 'Cardo', 'Domine', 'Frank Ruhl Libre', 'Vollkorn', 'Alice', 'Neuton', 'Rokkitt', 'Gilda Display', 'Italiana', 'Bodoni Moda', 'Prata', 'Yeseva One', 'DM Serif Display', 'Fraunces', 'Newsreader', 'Literata', 'Gelasio'].forEach(name => FONT_FAMILIES.push({ id: name, label: name, tag: 'Clásica serif', category: 'classic', stack: `'${name}', Georgia, serif` }));
+    ['Bangers', 'Boogaloo', 'Carter One', 'Changa One', 'Chewy', 'Luckiest Guy', 'Passion One', 'Patua One', 'Paytone One', 'Ranchers', 'Sigmar One', 'Ultra', 'Black Ops One', 'Bowlby One', 'Bungee', 'Bungee Shade', 'Creepster', 'Ewert', 'Fascinate', 'Faster One', 'Goldman', 'Knewave', 'Londrina Solid', 'Monofett', 'Nosifer', 'Pirata One', 'Plaster', 'Rubik Mono One', 'Sancreek', 'Shrikhand', 'Slackey', 'Spicy Rice', 'Stardos Stencil', 'Trade Winds', 'Vast Shadow', 'Wallpoet', 'Zen Dots', 'Michroma', 'Orbitron', 'Audiowide', 'Righteous', 'Russo One', 'Monoton', 'Limelight', 'Poiret One', 'Syncopate', 'Cinzel Decorative', 'Alfa Slab One', 'Titan One', 'Archivo Black', 'Black Han Sans', 'Jua', 'Do Hyeon'].forEach(name => FONT_FAMILIES.push({ id: name, label: name, tag: 'Titular / Display', category: 'display', stack: `'${name}', sans-serif` }));
+    ['Roboto Mono', 'IBM Plex Mono', 'Fira Code', 'Source Code Pro', 'Ubuntu Mono', 'DM Mono', 'Anonymous Pro', 'Cutive Mono', 'Courier Prime', 'Special Elite', 'VT323', 'Share Tech Mono', 'Nova Mono', 'Major Mono Display'].forEach(name => FONT_FAMILIES.push({ id: name, label: name, tag: 'Mono / Técnica', category: 'mono', stack: `'${name}', monospace` }));
+    FONT_FAMILIES.forEach(f => { if (f.id === 'JetBrains Mono' || f.id === 'Space Mono') f.category = 'mono'; });
+
     const QUICK_COLORS = [
       '#1E293B', '#4F46E5', '#2563EB', '#0EA5E9', '#0D9488', '#16A34A',
       '#65A30D', '#CA8A04', '#EA580C', '#DC2626', '#DB2777', '#9333EA',
@@ -1424,6 +1547,16 @@
       '📚', '🔍', '🛠️', '🎨', '💰', '🏆',
       '🌱', '⚠️', '❤️', '🧩', '🌍', '✨'
     ];
+
+    // Catálogo amplio y buscable de iconos (campo opcional node.icon).
+    const ICON_CATALOG = [
+      ['💡','idea bombilla luz'],['🚀','cohete lanzamiento'],['🎯','objetivo diana meta'],['📌','chincheta fijar'],['✅','hecho correcto'],['⭐','estrella favorito'],['🔥','fuego urgente'],['📊','grafico datos estadistica'],['🧠','cerebro mente'],['📅','calendario fecha'],['⚡','rayo energia rapido'],['💎','diamante valor'],['📚','libros estudio'],['🔍','buscar lupa'],['🛠️','herramientas arreglo'],['🎨','arte diseno color'],['💰','dinero bolsa'],['🏆','trofeo premio deporte'],['🌱','planta crecer'],['⚠️','aviso peligro'],['❤️','corazon amor'],['🧩','puzzle pieza'],['🌍','mundo tierra'],['✨','brillo magia'],
+      ['🏃','correr deporte atletismo'],['🏋️','pesas gimnasio fuerza'],['🤸','gimnasia'],['🏊','natacion'],['🚴','ciclismo bici'],['⚽','futbol balon'],['🏀','baloncesto'],['🎾','tenis'],['🥇','oro medalla primero'],['🥈','plata medalla'],['🥉','bronce medalla'],['🏅','medalla deporte'],['🎽','camiseta deporte'],['👟','zapatillas correr'],['⏱️','cronometro tiempo'],['📈','subir crecimiento'],['📉','bajar caida'],['💪','musculo fuerza'],['🧘','yoga calma'],['🥗','comida sana ensalada'],['🍎','manzana fruta'],['💧','agua'],['😴','dormir descanso'],['🩺','salud medico'],
+      ['💼','trabajo maletin'],['💻','ordenador portatil'],['📱','movil telefono'],['⌨️','teclado'],['🖥️','pantalla ordenador'],['📧','correo email'],['📞','telefono llamada'],['🤝','acuerdo equipo'],['👥','equipo personas'],['👤','persona usuario'],['🏢','empresa oficina'],['🏠','casa hogar'],['✈️','avion viaje'],['🚗','coche'],['🗺️','mapa viaje'],['📍','ubicacion sitio'],['🧭','brujula direccion'],['🔑','llave acceso'],['🔒','candado seguro'],['🛡️','escudo proteccion'],['⚙️','engranaje ajustes'],['🔧','llave herramienta'],['🧪','experimento ciencia'],['🔬','microscopio ciencia'],
+      ['📝','nota escribir'],['✏️','lapiz'],['🖊️','boli'],['📄','documento papel'],['📁','carpeta archivo'],['🗂️','archivador'],['📋','lista portapapeles'],['🔗','enlace link'],['🏷️','etiqueta precio'],['💬','chat mensaje'],['📣','anuncio megafono'],['🎤','microfono hablar'],['🎧','auriculares musica'],['🎵','musica nota'],['🎬','cine pelicula'],['📷','camara foto'],['🖼️','imagen cuadro'],['🎮','videojuego mando'],['♟️','ajedrez estrategia'],['🎲','dado azar juego'],
+      ['🌞','sol dia'],['🌙','luna noche'],['☁️','nube'],['🌧️','lluvia'],['❄️','nieve frio'],['🌈','arcoiris'],['🌳','arbol naturaleza'],['🌸','flor primavera'],['🐶','perro'],['🐱','gato'],['🦁','leon'],['🦅','aguila'],['🐢','tortuga lento'],['🐇','conejo rapido'],['🍕','pizza comida'],['☕','cafe'],['🎂','tarta cumpleanos'],['🎁','regalo'],['🎉','fiesta celebracion'],['👑','corona rey'],['🔔','campana aviso'],['⏰','despertador hora'],['⌛','reloj arena espera'],['🔋','bateria energia'],
+      ['❓','pregunta duda'],['❗','exclamacion importante'],['➕','mas sumar'],['➖','menos restar'],['✖️','multiplicar cerrar'],['➗','dividir'],['♾️','infinito'],['🔴','rojo circulo'],['🟠','naranja circulo'],['🟡','amarillo circulo'],['🟢','verde circulo'],['🔵','azul circulo'],['🟣','morado circulo'],['⚫','negro circulo'],['⚪','blanco circulo'],['🔺','triangulo arriba'],['🔻','triangulo abajo'],['⬆️','flecha arriba'],['⬇️','flecha abajo'],['⬅️','flecha izquierda'],['➡️','flecha derecha'],['↗️','flecha diagonal'],['🔄','recargar girar'],['🚫','prohibido no']
+    ].map(([icon, keywords]) => ({ icon, keywords }));
 
     const TEMPLATES = [
       {
@@ -1795,6 +1928,7 @@
       colorTarget: 'fill',
       fontCategory: 'all',
       fontSearch: '',
+      shapeSearch: '',
       user: null,
       authMode: 'register',
       pendingPostAuthAction: null,
@@ -1804,6 +1938,10 @@
       navRestoreAttempted: false,
       pendingImportMaps: null,
       clipboardBranch: null,
+      relationships: [],
+      selectedRelationshipId: null,
+      connectFromId: null,
+      iconSearch: '',
       searchHits: [],
       searchIndex: -1,
       homeQuery: '',
@@ -1851,6 +1989,8 @@
       selectedNodeBadge: document.getElementById('selected-node-badge'),
       currentShapeName: document.getElementById('current-shape-name'),
       bubbleShapesGrid: document.getElementById('bubble-shapes-grid'),
+      shapeSearchInput: document.getElementById('shape-search-input'),
+      bubbleShapesCount: document.getElementById('bubble-shapes-count'),
       bubbleScaleBadge: document.getElementById('bubble-scale-badge'),
       bubbleScaleSlider: document.getElementById('bubble-scale-slider'),
       bubbleWSlider: document.getElementById('bubble-w-slider'),
@@ -1895,6 +2035,24 @@
       nodeLinkInput: document.getElementById('node-link-input'),
       nodePrioritySelect: document.getElementById('node-priority-select'),
       nodeDoneCheckbox: document.getElementById('node-done-checkbox'),
+      iconSearchInput: document.getElementById('icon-search-input'),
+      iconCatalogCount: document.getElementById('icon-catalog-count'),
+      nodeImageFile: document.getElementById('node-image-file'),
+      nodeImageUrl: document.getElementById('node-image-url'),
+      nodeImagePreviewWrap: document.getElementById('node-image-preview-wrap'),
+      nodeImagePreview: document.getElementById('node-image-preview'),
+      nodeImageSizeLabel: document.getElementById('node-image-size-label'),
+      nodeImageSize: document.getElementById('node-image-size'),
+      nodeImageScaleLabel: document.getElementById('node-image-scale-label'),
+      connectBanner: document.getElementById('connect-mode-banner'),
+      connectText: document.getElementById('connect-mode-text'),
+      relationshipCount: document.getElementById('relationship-count'),
+      relationshipEditor: document.getElementById('relationship-editor'),
+      relationshipEditorTitle: document.getElementById('relationship-editor-title'),
+      relationshipLabelInput: document.getElementById('relationship-label-input'),
+      relationshipColorInput: document.getElementById('relationship-color-input'),
+      relationshipStyleSelect: document.getElementById('relationship-style-select'),
+      relationshipList: document.getElementById('relationship-list'),
       pwaPlatformHint: document.getElementById('pwa-platform-hint'),
       toastContainer: document.getElementById('toast-container')
     };
@@ -2286,6 +2444,54 @@
       return depth === 0 ? 2.8 : (depth === 1 ? 2.1 : 1.6);
     }
 
+
+    /* Carga perezosa de Google Fonts: solo la familia que se usa o cuya
+       vista previa se ve. NeverMind no está en Google: usa su fallback. */
+    const loadedFontFamilies = new Set(['Inter']);
+    const loadingFontFamilies = new Map();
+    function ensureFontLoaded(fontId) {
+      if (!fontId || loadedFontFamilies.has(fontId)) return Promise.resolve(false);
+      if (fontId.startsWith('NeverMind')) { loadedFontFamilies.add(fontId); return Promise.resolve(false); }
+      if (loadingFontFamilies.has(fontId)) return loadingFontFamilies.get(fontId);
+      const family = encodeURIComponent(fontId).replace(/%20/g, '+');
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = `https://fonts.googleapis.com/css2?family=${family}:ital,wght@0,400;0,600;0,700;1,400&display=swap`;
+      const done = new Promise(resolve => {
+        link.onload = () => {
+          loadedFontFamilies.add(fontId);
+          const finish = () => resolve(true);
+          if (document.fonts && document.fonts.load) {
+            Promise.allSettled([
+              document.fonts.load(`700 16px '${fontId}'`),
+              document.fonts.load(`400 16px '${fontId}'`)
+            ]).then(finish, finish);
+          } else finish();
+        };
+        link.onerror = () => {
+          // Algunas familias no tienen cursiva o todos los pesos: reintento simple.
+          link.onerror = () => { loadedFontFamilies.add(fontId); resolve(false); };
+          link.href = `https://fonts.googleapis.com/css2?family=${family}&display=swap`;
+        };
+      });
+      loadingFontFamilies.set(fontId, done);
+      document.head.appendChild(link);
+      return done;
+    }
+    function ensureFontsForTree() {
+      const used = new Set();
+      traverseAllTreeNodes(n => { if (n.fontFamily) used.add(n.fontFamily); }, state.tree);
+      used.forEach(id => {
+        ensureFontLoaded(id).then(loaded => {
+          if (!loaded) return;
+          // Al llegar la fuente real, remedimos solo los nodos que la usan.
+          let changed = false;
+          traverseAllTreeNodes(n => { if (n.fontFamily === id) { markNodeForRemeasure(n); changed = true; } }, state.tree);
+          if (changed && state.tree) renderAll();
+        });
+      });
+    }
+
     function buildBubbleShapeSvg(shape, w, h, bg, border, depth) {
       const sw = depth === 0 ? 2.4 : 1.8;
       const hw = sw / 2;
@@ -2484,6 +2690,99 @@
         </svg>`;
       }
 
+
+      const poly = pts => `<svg class="node-shape-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polygon points="${pts}" fill="${bg}" stroke="${border}" stroke-width="${sw}" stroke-linejoin="round" /></svg>`;
+      const pathSvg = (d, extra = '') => `<svg class="node-shape-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${d}" fill="${bg}" stroke="${border}" stroke-width="${sw}" stroke-linejoin="round" />${extra}</svg>`;
+      const cx = w / 2, cy = h / 2;
+
+      if (shape === 'star' || shape === 'comic' || shape === 'sun') {
+        const spikes = shape === 'star' ? 5 : (shape === 'sun' ? 12 : 14);
+        const inner = shape === 'star' ? 0.58 : (shape === 'sun' ? 0.78 : 0.86);
+        let pts = '';
+        for (let i = 0; i < spikes * 2; i++) {
+          const ang = -Math.PI / 2 + i * Math.PI / spikes;
+          const m = i % 2 === 0 ? 1 : inner;
+          pts += `${(cx + Math.cos(ang) * (w / 2 - hw) * m).toFixed(1)},${(cy + Math.sin(ang) * (h / 2 - hw) * m).toFixed(1)} `;
+        }
+        return poly(pts.trim());
+      }
+      if (shape === 'heart') {
+        return pathSvg(`M ${cx} ${h - hw} C ${w * 0.08} ${h * 0.62} ${hw} ${h * 0.38} ${w * 0.16} ${h * 0.18} C ${w * 0.30} ${h * 0.02} ${cx} ${h * 0.10} ${cx} ${h * 0.30} C ${cx} ${h * 0.10} ${w * 0.70} ${h * 0.02} ${w * 0.84} ${h * 0.18} C ${w - hw} ${h * 0.38} ${w * 0.92} ${h * 0.62} ${cx} ${h - hw} Z`);
+      }
+      if (shape === 'moon') {
+        return pathSvg(`M ${w * 0.72} ${hw} A ${h / 2} ${h / 2 - hw} 0 1 0 ${w * 0.72} ${h - hw} A ${w * 0.34} ${h * 0.42} 0 1 1 ${w * 0.72} ${hw} Z`);
+      }
+      if (shape === 'crown') return poly(`${hw},${h - hw} ${hw},${h * 0.30} ${w * 0.28},${h * 0.52} ${cx},${hw} ${w * 0.72},${h * 0.52} ${w - hw},${h * 0.30} ${w - hw},${h - hw}`);
+      if (shape === 'medal') {
+        return `<svg class="node-shape-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polygon points="${cx - 12},${h * 0.55} ${cx - 4},${h - hw} ${cx},${h * 0.78} ${cx + 4},${h - hw} ${cx + 12},${h * 0.55}" fill="${border}" opacity="0.75" /><ellipse cx="${cx}" cy="${h * 0.42}" rx="${Math.max(14, w / 2 - hw)}" ry="${h * 0.42 - hw}" fill="${bg}" stroke="${border}" stroke-width="${sw}" /></svg>`;
+      }
+      if (shape === 'pentagon') return poly(`${cx},${hw} ${w - hw},${h * 0.38} ${w * 0.80},${h - hw} ${w * 0.20},${h - hw} ${hw},${h * 0.38}`);
+      if (shape === 'triangle') return poly(`${cx},${hw} ${w - hw},${h - hw} ${hw},${h - hw}`);
+      if (shape === 'trapezoid') { const i = Math.min(18, w * 0.18); return poly(`${i},${hw} ${w - i},${hw} ${w - hw},${h - hw} ${hw},${h - hw}`); }
+      if (shape === 'circle' || shape === 'egg') {
+        return `<svg class="node-shape-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><ellipse cx="${cx}" cy="${shape === 'egg' ? h * 0.54 : cy}" rx="${w / 2 - hw}" ry="${h / 2 - hw}" fill="${bg}" stroke="${border}" stroke-width="${sw}" /></svg>`;
+      }
+      if (shape === 'square') return pathSvg(`M ${hw} ${hw} H ${w - hw} V ${h - hw} H ${hw} Z`);
+      if (shape === 'semicircle') return pathSvg(`M ${hw} ${h - hw} A ${w / 2 - hw} ${h - sw} 0 0 1 ${w - hw} ${h - hw} Z`);
+      if (shape === 'leaf') return pathSvg(`M ${hw} ${h - hw} C ${hw} ${h * 0.25} ${w * 0.45} ${hw} ${w - hw} ${hw} C ${w - hw} ${h * 0.75} ${w * 0.55} ${h - hw} ${hw} ${h - hw} Z`);
+      if (shape === 'drop') return pathSvg(`M ${cx} ${hw} C ${w * 0.78} ${h * 0.42} ${w - hw} ${h * 0.58} ${w - hw} ${h * 0.72} A ${w / 2 - hw} ${h * 0.28} 0 0 1 ${hw} ${h * 0.72} C ${hw} ${h * 0.58} ${w * 0.22} ${h * 0.42} ${cx} ${hw} Z`);
+      if (shape === 'blob') return pathSvg(`M ${w * 0.30} ${h * 0.08} C ${w * 0.62} ${-h * 0.04} ${w * 1.02} ${h * 0.22} ${w * 0.94} ${h * 0.55} C ${w * 0.88} ${h * 0.92} ${w * 0.58} ${h * 1.02} ${w * 0.34} ${h * 0.92} C ${w * 0.08} ${h * 0.82} ${-w * 0.02} ${h * 0.52} ${w * 0.08} ${h * 0.30} C ${w * 0.14} ${h * 0.16} ${w * 0.20} ${h * 0.12} ${w * 0.30} ${h * 0.08} Z`);
+      if (shape === 'wavy' || shape === 'scallop') {
+        const amp = shape === 'wavy' ? 4 : 6, n = Math.max(3, Math.round(w / 26)), step = (w - sw) / n;
+        let d = `M ${hw} ${amp + hw}`;
+        for (let i = 0; i < n; i++) d += ` Q ${hw + step * (i + 0.5)} ${hw - amp} ${hw + step * (i + 1)} ${amp + hw}`;
+        d += ` V ${h - amp - hw}`;
+        for (let i = n; i > 0; i--) d += ` Q ${hw + step * (i - 0.5)} ${h - hw + amp} ${hw + step * (i - 1)} ${h - amp - hw}`;
+        return pathSvg(d + ' Z');
+      }
+      if (shape === 'ticket') {
+        const r = Math.min(9, h * 0.22);
+        return pathSvg(`M ${hw} ${hw} H ${w - hw} V ${cy - r} A ${r} ${r} 0 0 0 ${w - hw} ${cy + r} V ${h - hw} H ${hw} V ${cy + r} A ${r} ${r} 0 0 0 ${hw} ${cy - r} Z`,
+          `<line x1="${w * 0.78}" y1="${hw + 3}" x2="${w * 0.78}" y2="${h - hw - 3}" stroke="${border}" stroke-width="1.2" stroke-dasharray="3 3" />`);
+      }
+      if (shape === 'stamp' || shape === 'frame-dashed' || shape === 'frame-dotted' || shape === 'chalk') {
+        const dash = shape === 'frame-dotted' ? '0.1 5' : (shape === 'chalk' ? '7 3 2 3' : '6 4');
+        return `<svg class="node-shape-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><rect x="${hw + 1}" y="${hw + 1}" width="${w - sw - 2}" height="${h - sw - 2}" rx="7" fill="${bg}" stroke="${border}" stroke-width="${shape === 'chalk' ? sw + 0.8 : sw}" stroke-dasharray="${dash}" stroke-linecap="round" /></svg>`;
+      }
+      if (shape === 'scroll') {
+        const r = Math.min(10, h * 0.28);
+        return pathSvg(`M ${r} ${hw} H ${w - r} Q ${w - hw} ${hw} ${w - hw} ${r} Q ${w - hw} ${cy} ${w - r} ${cy} Q ${w - hw} ${cy} ${w - hw} ${h - r} Q ${w - hw} ${h - hw} ${w - r} ${h - hw} H ${r} Q ${hw} ${h - hw} ${hw} ${h - r} Q ${hw} ${cy} ${r} ${cy} Q ${hw} ${cy} ${hw} ${r} Q ${hw} ${hw} ${r} ${hw} Z`);
+      }
+      if (shape === 'book') {
+        return pathSvg(`M ${hw + 5} ${hw} H ${w - hw} V ${h - hw} H ${hw + 5} Q ${hw} ${h - hw} ${hw} ${h - 6} V 6 Q ${hw} ${hw} ${hw + 5} ${hw} Z`,
+          `<line x1="${hw + 7}" y1="${hw}" x2="${hw + 7}" y2="${h - hw}" stroke="${border}" stroke-width="1.4" />`);
+      }
+      if (shape === 'signpost') {
+        const tip = Math.min(14, w * 0.14);
+        return poly(`${hw},${h * 0.16} ${w - tip},${h * 0.16} ${w - hw},${h * 0.42} ${w - tip},${h * 0.68} ${hw},${h * 0.68}`);
+      }
+      if (shape === 'plaque') {
+        const c = Math.min(10, h * 0.3);
+        return pathSvg(`M ${c} ${hw} H ${w - c} L ${w - hw} ${cy} L ${w - c} ${h - hw} H ${c} L ${hw} ${cy} Z`,
+          `<rect x="6" y="5" width="${Math.max(4, w - 12)}" height="${Math.max(4, h - 10)}" rx="5" fill="none" stroke="${border}" stroke-width="1" opacity="0.65" />`);
+      }
+      if (shape === 'house') return poly(`${cx},${hw} ${w - hw},${h * 0.42} ${w * 0.88},${h * 0.42} ${w * 0.88},${h - hw} ${w * 0.12},${h - hw} ${w * 0.12},${h * 0.42} ${hw},${h * 0.42}`);
+      if (shape === 'highlight') {
+        const sk = Math.min(8, w * 0.06);
+        return `<svg class="node-shape-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polygon points="${sk},${h * 0.16} ${w - hw},${h * 0.08} ${w - sk},${h * 0.88} ${hw},${h * 0.96}" fill="${bg}" opacity="0.92" /></svg>`;
+      }
+      if (shape === 'neon') {
+        return `<svg class="node-shape-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><rect x="3" y="3" width="${w - 6}" height="${h - 6}" rx="12" fill="${bg}" stroke="${border}" stroke-width="${sw + 2.6}" opacity="0.28" /><rect x="${hw + 1}" y="${hw + 1}" width="${w - sw - 2}" height="${h - sw - 2}" rx="11" fill="none" stroke="${border}" stroke-width="${sw}" /></svg>`;
+      }
+      if (shape === 'arrow-left') { const t = Math.min(16, w * 0.16); return poly(`${t},${hw} ${w - hw},${hw} ${w - hw},${h - hw} ${t},${h - hw} ${hw},${cy}`); }
+      if (shape === 'arrow-up') return poly(`${cx},${hw} ${w - hw},${h * 0.42} ${w * 0.74},${h * 0.42} ${w * 0.74},${h - hw} ${w * 0.26},${h - hw} ${w * 0.26},${h * 0.42} ${hw},${h * 0.42}`);
+      if (shape === 'arrow-down') return poly(`${w * 0.26},${hw} ${w * 0.74},${hw} ${w * 0.74},${h * 0.58} ${w - hw},${h * 0.58} ${cx},${h - hw} ${hw},${h * 0.58} ${w * 0.26},${h * 0.58}`);
+      if (shape === 'speech-side-left' || shape === 'speech-side-right') {
+        const tail = 10, r = Math.min(12, h / 2);
+        if (shape === 'speech-side-left') {
+          return pathSvg(`M ${tail + r} ${hw} H ${w - r} Q ${w - hw} ${hw} ${w - hw} ${r} V ${h - r} Q ${w - hw} ${h - hw} ${w - r} ${h - hw} H ${tail + r} Q ${tail} ${h - hw} ${tail} ${h - r} V ${cy + 6} L 1 ${cy} L ${tail} ${cy - 6} V ${r} Q ${tail} ${hw} ${tail + r} ${hw} Z`);
+        }
+        return pathSvg(`M ${r} ${hw} H ${w - tail - r} Q ${w - tail} ${hw} ${w - tail} ${r} V ${cy - 6} L ${w - 1} ${cy} L ${w - tail} ${cy + 6} V ${h - r} Q ${w - tail} ${h - hw} ${w - tail - r} ${h - hw} H ${r} Q ${hw} ${h - hw} ${hw} ${h - r} V ${r} Q ${hw} ${hw} ${r} ${hw} Z`);
+      }
+      if (shape === 'rounded-asym') {
+        return pathSvg(`M ${h * 0.55} ${hw} H ${w - 6} Q ${w - hw} ${hw} ${w - hw} 6 V ${h - h * 0.55} Q ${w - hw} ${h - hw} ${w - h * 0.55} ${h - hw} H 6 Q ${hw} ${h - hw} ${hw} ${h - 6} V ${h * 0.55} Q ${hw} ${hw} ${h * 0.55} ${hw} Z`);
+      }
+
       // Default: rounded
       return `<svg class="node-shape-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
         <rect x="${hw}" y="${hw}" width="${w - sw}" height="${h - sw}" rx="11" ry="11" fill="${bg}" stroke="${border}" stroke-width="${sw}" />
@@ -2541,7 +2840,7 @@
         box.style.fontWeight = isBold ? '700' : '500';
         box.style.fontStyle = isItalic ? 'italic' : 'normal';
         box.style.maxWidth = `${maxWrapW}px`;
-        box.textContent = `${node.emoji ? node.emoji + ' ' : ''}${node.text || 'Tema'}`;
+        box.textContent = `${node.icon || node.emoji ? (node.icon || node.emoji) + ' ' : ''}${node.text || 'Tema'}`;
 
         const rect = box.getBoundingClientRect();
         let padX = depth === 0 ? 22 : 15;
@@ -2550,9 +2849,14 @@
         if (shape === 'underline') {
           padX = 8;
           padY = 6;
-        } else if (shape === 'diamond' || shape === 'cloud' || shape === 'burst') {
-          padX += 14;
-          padY += 10;
+        } else if (['diamond','cloud','burst','star','heart','sun','moon','crown','triangle','circle','leaf','drop','blob','comic','medal','house','pentagon','semicircle','egg'].includes(shape)) {
+          padX += 16;
+          padY += 12;
+        } else if (['speech-side-left','speech-side-right','arrow-left','chevron','tag','ticket','scroll','book','signpost'].includes(shape)) {
+          padX += 10;
+        } else if (['arrow-up','arrow-down','shield','arch'].includes(shape)) {
+          padX += 8;
+          padY += 8;
         } else if (shape === 'speech-left' || shape === 'speech-center' || shape === 'speech-right' || shape === 'speech-top' || shape === 'thought') {
           padY += 6;
         }
@@ -2561,8 +2865,9 @@
         const extraW = Number(node.extraW || 0);
         const extraH = Number(node.extraH || 0);
 
-        node.w = Math.max(46, Math.round((rect.width + padX * 2) * bScale + extraW));
-        node.h = Math.max(26, Math.round((rect.height + padY * 2) * bScale + extraH));
+        const imgSize = node.image ? Math.max(28, Math.min(96, Number(node.imageSize || 44))) : 0;
+        node.w = Math.max(46, Math.round((rect.width + padX * 2 + (imgSize ? imgSize + 8 : 0)) * bScale + extraW));
+        node.h = Math.max(26, Math.round((Math.max(rect.height + padY * 2, imgSize ? imgSize + 12 : 0)) * bScale + extraH));
         node.lockedW = node.w;
         node.lockedH = node.h;
         node.lockedFontSize = effectiveFontSize;
@@ -2963,7 +3268,103 @@
         });
       });
 
-      svg.innerHTML = pathsHtml;
+      // Líneas de relación (Ronda 4): curva con flecha entre nodos cualesquiera.
+      // Extremo contraído -> se ancla al ancestro visible que lo contiene.
+      const visible = new Map();
+      traverseNodes(n => visible.set(n.id, n));
+      const parentOf = new Map();
+      traverseAllTreeNodes(n => (n.children || []).forEach(c => parentOf.set(c.id, n.id)));
+      const resolveVisible = id => {
+        let cur = id, guard = 0;
+        while (cur && !visible.has(cur) && guard++ < 100) cur = parentOf.get(cur);
+        return cur ? visible.get(cur) : null;
+      };
+      let defs = '';
+      (state.relationships || []).forEach(rel => {
+        const a = resolveVisible(rel.fromId), b = resolveVisible(rel.toId);
+        if (!a || !b || a.id === b.id) return;
+        const color = /^#[0-9A-Fa-f]{6}$/.test(rel.color || '') ? rel.color : '#F59E0B';
+        const markerId = 'rel-arrow-' + String(rel.id).replace(/[^A-Za-z0-9_-]/g, '');
+        defs += `<marker id="${markerId}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="${color}" /></marker>`;
+        const startPt = getAnchorPointOnBox(a, null, b, false);
+        const endPt = getAnchorPointOnBox(b, null, a, false);
+        // Curva más arqueada que una rama para distinguirla de un vistazo.
+        const mx = (startPt.x + endPt.x) / 2, my = (startPt.y + endPt.y) / 2;
+        const dx = endPt.x - startPt.x, dy = endPt.y - startPt.y;
+        const len = Math.max(1, Math.hypot(dx, dy));
+        const bow = Math.min(90, Math.max(24, len * 0.22));
+        const cx = mx - (dy / len) * bow, cy = my + (dx / len) * bow;
+        const d = `M ${startPt.x.toFixed(1)} ${startPt.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${endPt.x.toFixed(1)} ${endPt.y.toFixed(1)}`;
+        const dash = rel.style === 'dashed' ? ' stroke-dasharray="8 6"' : (rel.style === 'dotted' ? ' stroke-dasharray="0.1 7" stroke-linecap="round"' : '');
+        const selected = state.selectedRelationshipId === rel.id;
+        pathsHtml += `<path class="relationship-path" data-relationship-id="${escapeHtml(rel.id)}" d="${d}" fill="none" stroke="${color}" stroke-width="${selected ? 4 : 2.4}"${dash} marker-end="url(#${markerId})" opacity="${selected ? 1 : 0.9}"><title>Relación: ${escapeHtml(a.text || '')} → ${escapeHtml(b.text || '')}</title></path>`;
+        if (rel.label) {
+          const lx = 0.25 * startPt.x + 0.5 * cx + 0.25 * endPt.x;
+          const ly = 0.25 * startPt.y + 0.5 * cy + 0.25 * endPt.y;
+          pathsHtml += `<text class="relationship-label" data-relationship-id="${escapeHtml(rel.id)}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="11" fill="${color}">${escapeHtml(rel.label)}</text>`;
+        }
+      });
+      svg.innerHTML = (defs ? `<defs>${defs}</defs>` : '') + pathsHtml;
+      svg.querySelectorAll('[data-relationship-id]').forEach(el => {
+        el.addEventListener('pointerdown', e => e.stopPropagation());
+        el.addEventListener('click', e => {
+          e.stopPropagation();
+          selectRelationship(el.dataset.relationshipId, true);
+        });
+      });
+    }
+
+    function selectRelationship(relId, openInspector = false) {
+      state.selectedRelationshipId = relId || null;
+      renderConnections();
+      syncInspectorUI();
+      if (openInspector && relId) {
+        dom.rightInspector.classList.remove('hidden');
+        document.querySelector('[data-style-tab="data"]').click();
+      }
+    }
+    function pruneRelationshipsForIds(ids) {
+      const gone = new Set(ids);
+      const before = (state.relationships || []).length;
+      state.relationships = (state.relationships || []).filter(r => !gone.has(r.fromId) && !gone.has(r.toId));
+      if (state.selectedRelationshipId && !state.relationships.some(r => r.id === state.selectedRelationshipId)) state.selectedRelationshipId = null;
+      return before - state.relationships.length;
+    }
+    function subtreeIds(node) { const ids = []; traverseAllTreeNodes(n => ids.push(n.id), node); return ids; }
+    function startConnectMode(fromId) {
+      const found = findNodeAndParent(fromId || state.selectedNodeId);
+      if (!found) { showToast('Selecciona primero el nodo de origen', 'warning'); return; }
+      state.connectFromId = found.node.id;
+      state.selectedNodeId = found.node.id;
+      dom.connectText.textContent = `Relación desde «${found.node.text || 'Tema'}»: toca el nodo destino`;
+      dom.connectBanner.classList.remove('hidden');
+      renderAll();
+    }
+    function cancelConnectMode() {
+      state.connectFromId = null;
+      dom.connectBanner.classList.add('hidden');
+      renderNodes(); updateFloatingToolbar();
+    }
+    function finishConnectMode(toId) {
+      const fromId = state.connectFromId;
+      if (!fromId || !toId) return false;
+      if (fromId === toId) { showToast('El destino tiene que ser otro nodo', 'warning'); return true; }
+      if ((state.relationships || []).some(r => r.fromId === fromId && r.toId === toId)) {
+        showToast('Esa relación ya existe', 'info'); cancelConnectMode(); return true;
+      }
+      pushHistory();
+      const rel = { id: 'rel_' + Math.random().toString(36).slice(2, 10), fromId, toId, label: '', color: '#F59E0B', style: 'dashed' };
+      state.relationships = [...(state.relationships || []), rel];
+      state.connectFromId = null;
+      dom.connectBanner.classList.add('hidden');
+      state.selectedRelationshipId = rel.id;
+      state.selectedNodeId = toId;
+      renderAll(); scheduleAutoSave();
+      dom.rightInspector.classList.remove('hidden');
+      document.querySelector('[data-style-tab="data"]').click();
+      setTimeout(() => dom.relationshipLabelInput && dom.relationshipLabelInput.focus(), 60);
+      showToast('Línea de relación creada: ponle etiqueta si quieres', 'success');
+      return true;
     }
 
     function attachPerimeterHandleDrag(handleEl, boxNode, onAngleUpdated, onResetAuto) {
@@ -3141,7 +3542,7 @@
       traverseNodes((node, depth, branchIndex) => {
         const el = document.createElement('div');
         const isSelected = state.selectedNodeId === node.id;
-        el.className = `mind-node ${isSelected ? 'selected' : ''} ${state.searchHits.some(h => h.id === node.id) ? 'search-hit' : ''}`;
+        el.className = `mind-node ${isSelected ? 'selected' : ''} ${state.connectFromId === node.id ? 'connecting-node' : ''} ${state.searchHits.some(h => h.id === node.id) ? 'search-hit' : ''}`;
         el.dataset.nodeId = node.id;
 
         const shape = node.shape || (depth === 0 ? 'pill' : 'rounded');
@@ -3167,6 +3568,12 @@
           padStyle = 'display:flex;align-items:center;justify-content:center;padding:0 10px 8px 10px;';
         } else if (shape === 'speech-top') {
           padStyle = 'display:flex;align-items:center;justify-content:center;padding:8px 10px 0 10px;';
+        } else if (['star','heart','sun','moon','crown','triangle','circle','leaf','drop','blob','comic','medal','house','pentagon','semicircle','egg','diamond','cloud','burst'].includes(shape)) {
+          padStyle = 'display:flex;align-items:center;justify-content:center;padding:10px 20px;';
+        } else if (shape === 'speech-side-left') {
+          padStyle = 'display:flex;align-items:center;justify-content:center;padding:0 10px 0 20px;';
+        } else if (shape === 'speech-side-right') {
+          padStyle = 'display:flex;align-items:center;justify-content:center;padding:0 20px 0 10px;';
         }
 
         const shapeSvg = buildBubbleShapeSvg(shape, node.w, node.h, colors.bg, colors.border, depth);
@@ -3188,7 +3595,8 @@
           ${shapeSvg}
           <div style="width:100%;height:100%;${padStyle}">
             <div class="node-inner-content">
-              ${node.emoji ? `<span>${escapeHtml(node.emoji)}</span>` : ''}
+              ${node.image ? `<img class="node-image-thumb" src="${escapeHtml(node.image)}" alt="" draggable="false" style="width:${Math.max(28, Math.min(96, Number(node.imageSize || 44)))}px;height:${Math.max(28, Math.min(96, Number(node.imageSize || 44)))}px" />` : ''}
+              ${(node.icon || node.emoji) ? `<span class="node-icon-mark">${escapeHtml(node.icon || node.emoji)}</span>` : ''}
               <span class="node-text-span ${node.done ? 'node-done-text' : ''}">${escapeHtml(node.text || 'Tema')}</span>
             </div>
           </div>
@@ -3196,6 +3604,8 @@
           ${collapseHtml}
         `;
 
+        const thumb = el.querySelector('.node-image-thumb');
+        if (thumb) thumb.addEventListener('error', () => { thumb.style.display = 'none'; });
         bindNodeInteractions(el, node);
         container.appendChild(el);
       });
@@ -3225,7 +3635,7 @@
       dom.ctxToggleBold.classList.toggle('bg-indigo-600', isBold);
       dom.ctxToggleBold.classList.toggle('text-white', isBold);
       dom.ctxToggleBold.classList.toggle('text-slate-700', !isBold);
-      dom.ctxRemoveEmojiBtn.classList.toggle('hidden', !node.emoji);
+      dom.ctxRemoveEmojiBtn.classList.toggle('hidden', !(node.emoji || node.icon));
 
       dom.floatingToolbar.classList.remove('hidden');
 
@@ -3251,6 +3661,7 @@
     }
 
     function renderAll() {
+      ensureFontsForTree();
       updateSheetDimensions();
       autoFitToA4();
       renderConnections();
@@ -3328,7 +3739,8 @@
         layout: state.layout,
         hasManualDrag: state.hasManualDrag,
         themeId: state.themeId,
-        tree: state.tree
+        tree: state.tree,
+        relationships: state.relationships || []
       }));
       if (state.history.length > 40) state.history.shift();
       state.future = [];
@@ -3343,7 +3755,8 @@
         layout: state.layout,
         hasManualDrag: state.hasManualDrag,
         themeId: state.themeId,
-        tree: state.tree
+        tree: state.tree,
+        relationships: state.relationships || []
       }));
       const prev = state.history.pop();
       state.title = prev.title;
@@ -3352,6 +3765,8 @@
       state.hasManualDrag = Boolean(prev.hasManualDrag);
       state.themeId = prev.themeId;
       state.tree = prev.tree;
+      state.relationships = prev.relationships || [];
+      state.selectedRelationshipId = null; state.connectFromId = null; dom.connectBanner.classList.add('hidden');
       dom.mapTitleInput.value = state.title;
       updateUndoRedoButtons();
       renderAll();
@@ -3366,7 +3781,8 @@
         layout: state.layout,
         hasManualDrag: state.hasManualDrag,
         themeId: state.themeId,
-        tree: state.tree
+        tree: state.tree,
+        relationships: state.relationships || []
       }));
       const next = state.future.pop();
       state.title = next.title;
@@ -3375,6 +3791,8 @@
       state.hasManualDrag = Boolean(next.hasManualDrag);
       state.themeId = next.themeId;
       state.tree = next.tree;
+      state.relationships = next.relationships || [];
+      state.selectedRelationshipId = null; state.connectFromId = null; dom.connectBanner.classList.add('hidden');
       dom.mapTitleInput.value = state.title;
       updateUndoRedoButtons();
       renderAll();
@@ -3477,6 +3895,7 @@
       const found = findNodeAndParent(state.selectedNodeId);
       if (!found || !found.parent) return;
       pushHistory();
+      pruneRelationshipsForIds(subtreeIds(found.node));
       found.parent.children = found.parent.children.filter(c => c.id !== state.selectedNodeId);
       state.selectedNodeId = found.parent.id;
       renderAll();
@@ -3496,6 +3915,7 @@
       try { navigator.clipboard && navigator.clipboard.writeText(window.MindFlowCore.treeToMarkdown(found.node, found.node.text)); } catch (_) {}
       if (cut) {
         pushHistory();
+        pruneRelationshipsForIds(subtreeIds(found.node));
         found.parent.children = found.parent.children.filter(c => c.id !== found.node.id);
         state.selectedNodeId = found.parent.id;
         renderAll(); scheduleAutoSave();
@@ -3721,6 +4141,7 @@
           if (activeInput) activeInput.blur();
         }
 
+        if (state.connectFromId) { finishConnectMode(node.id); return; }
         const now = Date.now();
         if (now - lastTapTime < 350) {
           lastTapTime = 0;
@@ -3862,6 +4283,9 @@
         if (activeInput) activeInput.blur();
       }
       state.selectedNodeId = null;
+      if (state.connectFromId) cancelConnectMode();
+      state.selectedRelationshipId = null;
+      renderConnections();
       dom.ctxColorPopover.classList.add('hidden');
       dom.ctxEmojiPopover.classList.add('hidden');
       dom.floatingToolbar.classList.add('hidden');
@@ -4075,20 +4499,26 @@
       });
     }
 
+    let lastShapesGalleryKey = '';
     function renderBubbleShapesGallery() {
       const { node } = getTargetNodeForInspector();
       const currentShape = node.shape || (node.id === state.tree.id ? 'pill' : 'rounded');
-
-      dom.bubbleShapesGrid.innerHTML = BUBBLE_SHAPES.map(s => {
-        const active = s.id === currentShape;
-        const miniSvg = buildBubbleShapeSvg(s.id, 68, 24, active ? '#EEF2FF' : '#F8FAFC', active ? '#4F46E5' : '#64748B', 1);
+      const term = (state.shapeSearch || '').trim().toLowerCase();
+      const key = currentShape + '|' + term;
+      if (dom.bubbleShapesCount) dom.bubbleShapesCount.textContent = `${BUBBLE_SHAPES.length} Formas de Bocadillo`;
+      if (key === lastShapesGalleryKey && dom.bubbleShapesGrid.children.length) return;
+      lastShapesGalleryKey = key;
+      const shapes = BUBBLE_SHAPES.filter(sh => !term || sh.label.toLowerCase().includes(term) || (sh.group || '').includes(term) || sh.id.includes(term));
+      dom.bubbleShapesGrid.innerHTML = shapes.length ? shapes.map(sh => {
+        const active = sh.id === currentShape;
+        const miniSvg = buildBubbleShapeSvg(sh.id, 68, 24, active ? '#EEF2FF' : '#F8FAFC', active ? '#4F46E5' : '#64748B', 1);
         return `
-          <button type="button" data-shape-id="${s.id}" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border ${active ? 'border-indigo-500 bg-indigo-50/70 text-indigo-700 font-bold' : 'border-slate-200 hover:bg-slate-50 text-slate-600 font-medium'} transition">
+          <button type="button" data-shape-id="${sh.id}" title="${sh.label}" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border ${active ? 'border-indigo-500 bg-indigo-50/70 text-indigo-700 font-bold' : 'border-slate-200 hover:bg-slate-50 text-slate-600 font-medium'} transition">
             <div class="relative w-[68px] h-[24px]">${miniSvg}</div>
-            <span class="text-[10px] truncate w-full text-center">${s.label}</span>
+            <span class="text-[10px] truncate w-full text-center">${sh.label}</span>
           </button>
         `;
-      }).join('');
+      }).join('') : '<p class="col-span-2 text-[11px] text-slate-400 text-center py-3">Sin formas con ese nombre</p>';
 
       dom.bubbleShapesGrid.querySelectorAll('[data-shape-id]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -4147,18 +4577,28 @@
       scheduleAutoSave();
     }
 
+    let lastFontListKey = '';
+    let fontPreviewObserver = null;
     function renderFontFamiliesList() {
       const term = state.fontSearch.trim().toLowerCase();
+      const { node } = getTargetNodeForInspector();
+      const currentFont = node.fontFamily || 'Inter';
+      const key = state.fontCategory + '|' + term + '|' + currentFont;
+      document.querySelectorAll('.font-cat-btn').forEach(b => {
+        const cat = b.dataset.fontCat;
+        const n = cat === 'all' ? FONT_FAMILIES.length : FONT_FAMILIES.filter(f => f.category === cat).length;
+        const base = b.textContent.replace(/\s*\(\d+\)\s*$/, '');
+        b.textContent = `${base} (${n})`;
+      });
+      if (key === lastFontListKey && dom.fontFamiliesList.children.length) return;
+      lastFontListKey = key;
       const filtered = FONT_FAMILIES.filter(f => {
         const catOk = state.fontCategory === 'all' || f.category === state.fontCategory;
         const textOk = !term || f.label.toLowerCase().includes(term) || f.tag.toLowerCase().includes(term);
         return catOk && textOk;
       });
 
-      const { node } = getTargetNodeForInspector();
-      const currentFont = node.fontFamily || 'Inter';
-
-      dom.fontFamiliesList.innerHTML = filtered.map(f => {
+      dom.fontFamiliesList.innerHTML = filtered.length ? filtered.map(f => {
         const active = f.id === currentFont;
         return `
           <button type="button" data-font-id="${f.id}" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl border ${active ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 hover:bg-slate-50'} transition text-left">
@@ -4166,7 +4606,21 @@
             <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0 ml-2">${f.tag}</span>
           </button>
         `;
-      }).join('');
+      }).join('') : '<p class="text-[11px] text-slate-400 text-center py-3">Sin letras con ese nombre</p>';
+
+      // Vista previa perezosa: solo se descarga la fuente cuando su fila se ve.
+      if (fontPreviewObserver) fontPreviewObserver.disconnect();
+      if ('IntersectionObserver' in window) {
+        fontPreviewObserver = new IntersectionObserver(entries => {
+          entries.forEach(en => {
+            if (en.isIntersecting) {
+              ensureFontLoaded(en.target.dataset.fontId);
+              fontPreviewObserver.unobserve(en.target);
+            }
+          });
+        }, { root: dom.fontFamiliesList, rootMargin: '80px' });
+        dom.fontFamiliesList.querySelectorAll('[data-font-id]').forEach(btn => fontPreviewObserver.observe(btn));
+      }
 
       dom.fontFamiliesList.querySelectorAll('[data-font-id]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -4174,6 +4628,7 @@
           pushHistory();
           found.node.fontFamily = btn.dataset.fontId;
           markNodeForRemeasure(found.node);
+          ensureFontLoaded(btn.dataset.fontId).then(() => { markNodeForRemeasure(found.node); renderAll(); });
           renderAll();
           scheduleAutoSave();
         });
@@ -4181,18 +4636,20 @@
     }
 
     function renderEmojiGrids() {
-      const renderGrid = (container) => {
-        container.innerHTML = EMOJI_PALETTE.map(em => `
-          <button type="button" data-emoji-val="${em}" class="h-8 rounded-lg hover:bg-slate-100 text-base flex items-center justify-center transition">${em}</button>
-        `).join('');
-
+      const pick = (container, isIcon) => {
         container.querySelectorAll('[data-emoji-val]').forEach(btn => {
           btn.addEventListener('click', e => {
             e.stopPropagation();
             const found = getTargetNodeForInspector();
             pushHistory();
             const picked = btn.dataset.emojiVal;
-            found.node.emoji = found.node.emoji === picked ? '' : picked;
+            if (isIcon) {
+              found.node.icon = found.node.icon === picked ? '' : picked;
+              if (found.node.icon) found.node.emoji = '';
+            } else {
+              found.node.emoji = found.node.emoji === picked ? '' : picked;
+              if (found.node.emoji) delete found.node.icon;
+            }
             markNodeForRemeasure(found.node);
             dom.ctxEmojiPopover.classList.add('hidden');
             renderAll();
@@ -4200,9 +4657,56 @@
           });
         });
       };
+      const term = (state.iconSearch || '').trim().toLowerCase();
+      const icons = ICON_CATALOG.filter(it => !term || it.keywords.includes(term) || it.icon === term);
+      if (dom.iconCatalogCount) dom.iconCatalogCount.textContent = `${icons.length} de ${ICON_CATALOG.length} iconos · toca uno para ponerlo en el nodo`;
+      dom.inspectorEmojiGrid.innerHTML = icons.length ? icons.map(it => `
+          <button type="button" data-emoji-val="${it.icon}" title="${escapeHtml(it.keywords)}" class="h-9 rounded-lg hover:bg-slate-100 text-lg flex items-center justify-center transition">${it.icon}</button>
+        `).join('') : '<p class="col-span-6 text-[11px] text-slate-500 py-2 text-center">Sin iconos para esa búsqueda.</p>';
+      pick(dom.inspectorEmojiGrid, true);
+      dom.ctxEmojiGrid.innerHTML = EMOJI_PALETTE.map(em => `
+          <button type="button" data-emoji-val="${em}" class="h-8 rounded-lg hover:bg-slate-100 text-base flex items-center justify-center transition">${em}</button>
+        `).join('');
+      pick(dom.ctxEmojiGrid, false);
+    }
 
-      renderGrid(dom.inspectorEmojiGrid);
-      renderGrid(dom.ctxEmojiGrid);
+    function syncImageInspector(node) {
+      const has = Boolean(node && node.image);
+      dom.nodeImagePreviewWrap.classList.toggle('hidden', !has);
+      if (has) {
+        if (dom.nodeImagePreview.getAttribute('src') !== node.image) dom.nodeImagePreview.src = node.image;
+        const kb = node.image.startsWith('data:') ? Math.round(node.image.length * 0.75 / 1024) : null;
+        dom.nodeImageSizeLabel.textContent = kb ? `Guardada reducida · unos ${kb} KB` : 'Imagen por URL';
+      }
+      if (document.activeElement !== dom.nodeImageUrl) dom.nodeImageUrl.value = has && !node.image.startsWith('data:') ? node.image : '';
+      const size = Math.max(28, Math.min(96, Number((node && node.imageSize) || 44)));
+      dom.nodeImageSize.value = size;
+      dom.nodeImageScaleLabel.textContent = `${size} px`;
+    }
+    function syncRelationshipInspector(node) {
+      const rels = state.relationships || [];
+      dom.relationshipCount.textContent = rels.length ? `${rels.length} en el mapa` : 'ninguna todavía';
+      const selected = rels.find(r => r.id === state.selectedRelationshipId) || null;
+      dom.relationshipEditor.classList.toggle('hidden', !selected);
+      if (selected) {
+        const a = findNodeAndParent(selected.fromId), b = findNodeAndParent(selected.toId);
+        dom.relationshipEditorTitle.textContent = `${a ? a.node.text : '?'} → ${b ? b.node.text : '?'}`;
+        if (document.activeElement !== dom.relationshipLabelInput) dom.relationshipLabelInput.value = selected.label || '';
+        dom.relationshipColorInput.value = /^#[0-9A-Fa-f]{6}$/.test(selected.color || '') ? selected.color : '#F59E0B';
+        dom.relationshipStyleSelect.value = selected.style || 'dashed';
+      }
+      const mine = node ? rels.filter(r => r.fromId === node.id || r.toId === node.id) : rels;
+      dom.relationshipList.innerHTML = mine.length ? mine.map(r => {
+        const a = findNodeAndParent(r.fromId), b = findNodeAndParent(r.toId);
+        const active = r.id === state.selectedRelationshipId;
+        return `<button type="button" data-rel-pick="${escapeHtml(r.id)}" class="w-full text-left px-2.5 py-2 rounded-xl border text-[11px] font-semibold ${active ? 'border-amber-400 bg-amber-50 text-amber-900' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}">
+          <span style="color:${/^#[0-9A-Fa-f]{6}$/.test(r.color || '') ? r.color : '#F59E0B'}">⛓️</span>
+          ${escapeHtml(a ? a.node.text : '?')} → ${escapeHtml(b ? b.node.text : '?')}${r.label ? ` · <em>${escapeHtml(r.label)}</em>` : ''}
+        </button>`;
+      }).join('') : '<p class="text-[10px] text-slate-400">Este nodo no tiene relaciones todavía.</p>';
+      dom.relationshipList.querySelectorAll('[data-rel-pick]').forEach(btn => {
+        btn.addEventListener('click', () => selectRelationship(btn.dataset.relPick, false));
+      });
     }
 
     function syncInspectorUI() {
@@ -4262,6 +4766,8 @@
       if (document.activeElement !== dom.nodeLinkInput) dom.nodeLinkInput.value = node.link || '';
       dom.nodePrioritySelect.value = node.priority || '';
       dom.nodeDoneCheckbox.checked = Boolean(node.done);
+      syncImageInspector(node);
+      syncRelationshipInspector(node);
 
       // Botones de distribución activos
       document.querySelectorAll('.layout-btn').forEach(btn => {
@@ -4298,6 +4804,7 @@
         themeId: state.themeId,
         fontScale: state.fontScale,
         tree: treeCopy,
+        relationships: deepClone(state.relationships || []),
         updatedAt: Date.now()
       };
     }
@@ -4458,6 +4965,12 @@
       state.themeId = payload.themeId || 'xmind-classic';
       state.fontScale = payload.fontScale || 1;
       state.tree = deepClone(payload.tree);
+      state.relationships = window.MindFlowCore && window.MindFlowCore.sanitizeRelationships
+        ? window.MindFlowCore.sanitizeRelationships(payload.relationships, state.tree)
+        : (Array.isArray(payload.relationships) ? deepClone(payload.relationships) : []);
+      state.selectedRelationshipId = null;
+      state.connectFromId = null;
+      if (dom.connectBanner) dom.connectBanner.classList.add('hidden');
       state.selectedNodeId = state.tree.id;
       state.editingNodeId = null;
       state.searchHits = []; state.searchIndex = -1;
@@ -4704,12 +5217,12 @@
     }
     function exportMapToMarkdown() {
       if (!window.MindFlowCore) return;
-      downloadTextFile(safeFileBase() + '.md', window.MindFlowCore.treeToMarkdown(state.tree, state.title), 'text/markdown;charset=utf-8');
+      downloadTextFile(safeFileBase() + '.md', window.MindFlowCore.treeToMarkdown(state.tree, state.title, state.relationships), 'text/markdown;charset=utf-8');
       showToast('Esquema Markdown descargado', 'success');
     }
     function exportMapToOpml() {
       if (!window.MindFlowCore) return;
-      downloadTextFile(safeFileBase() + '.opml', window.MindFlowCore.treeToOpml(state.tree, state.title), 'text/x-opml;charset=utf-8');
+      downloadTextFile(safeFileBase() + '.opml', window.MindFlowCore.treeToOpml(state.tree, state.title, state.relationships), 'text/x-opml;charset=utf-8');
       showToast('OPML descargado, listo para XMind', 'success');
     }
     async function handleImportOutlineFile(file) {
@@ -4775,6 +5288,39 @@
         });
       });
 
+      // Líneas de relación con flecha
+      (state.relationships || []).forEach(rel => {
+        const fa = findNodeAndParent(rel.fromId), fb = findNodeAndParent(rel.toId);
+        if (!fa || !fb) return;
+        const a = fa.node, b = fb.node;
+        const startPt = getAnchorPointOnBox(a, null, b, false);
+        const endPt = getAnchorPointOnBox(b, null, a, false);
+        const color = /^#[0-9A-Fa-f]{6}$/.test(rel.color || '') ? rel.color : '#F59E0B';
+        const mx = (startPt.x + endPt.x) / 2, my = (startPt.y + endPt.y) / 2;
+        const dx = endPt.x - startPt.x, dy = endPt.y - startPt.y;
+        const len = Math.max(1, Math.hypot(dx, dy));
+        const bow = Math.min(90, Math.max(24, len * 0.22));
+        const cx = mx - (dy / len) * bow, cy = my + (dx / len) * bow;
+        ctx.beginPath(); ctx.moveTo(startPt.x, startPt.y);
+        ctx.quadraticCurveTo(cx, cy, endPt.x, endPt.y);
+        ctx.strokeStyle = color; ctx.lineWidth = 2.4;
+        ctx.setLineDash(rel.style === 'dashed' ? [8, 6] : (rel.style === 'dotted' ? [0.1, 7] : []));
+        ctx.lineCap = 'round'; ctx.stroke(); ctx.setLineDash([]);
+        const ang = Math.atan2(endPt.y - cy, endPt.x - cx);
+        ctx.beginPath();
+        ctx.moveTo(endPt.x, endPt.y);
+        ctx.lineTo(endPt.x - 10 * Math.cos(ang - 0.42), endPt.y - 10 * Math.sin(ang - 0.42));
+        ctx.lineTo(endPt.x - 10 * Math.cos(ang + 0.42), endPt.y - 10 * Math.sin(ang + 0.42));
+        ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+        if (rel.label) {
+          ctx.font = '700 11px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const lx = 0.25 * startPt.x + 0.5 * cx + 0.25 * endPt.x;
+          const ly = 0.25 * startPt.y + 0.5 * cy + 0.25 * endPt.y;
+          ctx.lineWidth = 4; ctx.strokeStyle = '#FFFFFF'; ctx.strokeText(rel.label, lx, ly);
+          ctx.fillStyle = color; ctx.fillText(rel.label, lx, ly);
+        }
+      });
+
       // Bocadillos y textos
       traverseNodes((node, depth, branchIndex) => {
         const shape = node.shape || (depth === 0 ? 'pill' : 'rounded');
@@ -4804,7 +5350,7 @@
         ctx.fillStyle = colors.text;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const txt = `${node.emoji ? node.emoji + ' ' : ''}${node.text || ''}`;
+        const txt = `${node.image ? '🖼️ ' : ''}${(node.icon || node.emoji) ? (node.icon || node.emoji) + ' ' : ''}${node.text || ''}`;
         ctx.fillText(txt, node.x, node.y, node.w - 14);
       });
 
@@ -5086,6 +5632,113 @@
         setTimeout(() => dom.nodeNoteInput.focus(), 60);
       });
       document.getElementById('ctx-duplicate-btn').addEventListener('click', e => { e.stopPropagation(); duplicateSelectedBranch(); });
+      document.getElementById('ctx-image-btn').addEventListener('click', e => {
+        e.stopPropagation();
+        dom.rightInspector.classList.remove('hidden');
+        document.querySelector('[data-style-tab="image"]').click();
+      });
+      document.getElementById('ctx-connect-btn').addEventListener('click', e => { e.stopPropagation(); startConnectMode(state.selectedNodeId); });
+      document.getElementById('btn-cancel-connect').addEventListener('click', cancelConnectMode);
+      document.getElementById('btn-start-connect').addEventListener('click', () => startConnectMode(getTargetNodeForInspector().node.id));
+
+      // Iconos buscables + imagen del nodo (Ronda 4)
+      if (dom.iconSearchInput) dom.iconSearchInput.addEventListener('input', e => { state.iconSearch = e.target.value; renderEmojiGrids(); });
+      const setNodeImage = (value, toast) => {
+        const found = getTargetNodeForInspector();
+        pushHistory();
+        if (value) found.node.image = value; else delete found.node.image;
+        markNodeForRemeasure(found.node);
+        renderAll(); scheduleAutoSave();
+        if (toast) showToast(toast, 'success');
+      };
+      dom.nodeImageFile.addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        if (!/^image\//.test(file.type)) { showToast('Ese archivo no es una imagen', 'warning'); return; }
+        try {
+          const bitmap = await createImageBitmap(file).catch(() => null);
+          const img = bitmap || await new Promise((resolve, reject) => {
+            const url = URL.createObjectURL(file);
+            const im = new Image();
+            im.onload = () => { URL.revokeObjectURL(url); resolve(im); };
+            im.onerror = reject;
+            im.src = url;
+          });
+          const iw = img.width || img.naturalWidth, ih = img.height || img.naturalHeight;
+          let scale = Math.min(1, 512 / Math.max(iw, ih));
+          let dataUrl = '';
+          for (let attempt = 0; attempt < 5; attempt++) {
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(iw * scale));
+            canvas.height = Math.max(1, Math.round(ih * scale));
+            const cx2 = canvas.getContext('2d');
+            cx2.fillStyle = '#FFFFFF'; cx2.fillRect(0, 0, canvas.width, canvas.height);
+            cx2.drawImage(img, 0, 0, canvas.width, canvas.height);
+            dataUrl = canvas.toDataURL('image/jpeg', 0.82 - attempt * 0.12);
+            if (dataUrl.length < 380000) break;
+            scale *= 0.75;
+          }
+          const kb = Math.round(dataUrl.length * 0.75 / 1024);
+          if (dataUrl.length >= 380000) showToast(`Foto reducida pero aun pesa unos ${kb} KB: el mapa tardará más en guardar`, 'warning');
+          setNodeImage(dataUrl, `Foto puesta en el nodo (reducida a unos ${kb} KB)`);
+        } catch (_) {
+          showToast('No se ha podido leer esa foto', 'error');
+        }
+      });
+      document.getElementById('btn-apply-node-image-url').addEventListener('click', () => {
+        const v = dom.nodeImageUrl.value.trim();
+        if (!/^https?:\/\//i.test(v)) { showToast('Pega una URL de imagen que empiece por https://', 'warning'); return; }
+        setNodeImage(v.slice(0, 2000), 'Imagen por URL puesta en el nodo');
+      });
+      document.getElementById('btn-remove-node-image').addEventListener('click', () => setNodeImage('', 'Imagen quitada del nodo'));
+      let imageSizeHistoryPushed = false;
+      dom.nodeImageSize.addEventListener('pointerdown', () => { imageSizeHistoryPushed = false; });
+      dom.nodeImageSize.addEventListener('input', e => {
+        if (!imageSizeHistoryPushed) { pushHistory(); imageSizeHistoryPushed = true; }
+        const found = getTargetNodeForInspector();
+        found.node.imageSize = Number(e.target.value);
+        dom.nodeImageScaleLabel.textContent = `${e.target.value} px`;
+        markNodeForRemeasure(found.node);
+        renderAll();
+      });
+      dom.nodeImageSize.addEventListener('change', () => scheduleAutoSave());
+
+      // Editor de la relación seleccionada
+      let relHistoryPushed = false;
+      dom.relationshipLabelInput.addEventListener('focus', () => { relHistoryPushed = false; });
+      dom.relationshipLabelInput.addEventListener('input', () => {
+        const rel = (state.relationships || []).find(r => r.id === state.selectedRelationshipId);
+        if (!rel) return;
+        if (!relHistoryPushed) { pushHistory(); relHistoryPushed = true; }
+        rel.label = dom.relationshipLabelInput.value.slice(0, 80);
+        renderConnections(); scheduleAutoSave();
+      });
+      let relColorHistoryPushed = false;
+      dom.relationshipColorInput.addEventListener('focus', () => { relColorHistoryPushed = false; });
+      dom.relationshipColorInput.addEventListener('input', () => {
+        if (!relColorHistoryPushed) { pushHistory(); relColorHistoryPushed = true; }
+        const rel = (state.relationships || []).find(r => r.id === state.selectedRelationshipId);
+        if (!rel) return;
+        rel.color = dom.relationshipColorInput.value;
+        renderConnections();
+      });
+      dom.relationshipColorInput.addEventListener('change', () => { scheduleAutoSave(); syncInspectorUI(); });
+      dom.relationshipStyleSelect.addEventListener('change', () => {
+        const rel = (state.relationships || []).find(r => r.id === state.selectedRelationshipId);
+        if (!rel) return;
+        pushHistory();
+        rel.style = dom.relationshipStyleSelect.value;
+        renderConnections(); scheduleAutoSave();
+      });
+      document.getElementById('btn-delete-relationship').addEventListener('click', () => {
+        if (!state.selectedRelationshipId) return;
+        pushHistory();
+        state.relationships = (state.relationships || []).filter(r => r.id !== state.selectedRelationshipId);
+        state.selectedRelationshipId = null;
+        renderAll(); scheduleAutoSave();
+        showToast('Relación borrada', 'success');
+      });
 
       // Datos del nodo
       let noteHistoryPushed = false;
@@ -5255,7 +5908,7 @@
         e.stopPropagation();
         const found = getTargetNodeForInspector();
         pushHistory();
-        found.node.emoji = '';
+        found.node.emoji = ''; delete found.node.icon;
         markNodeForRemeasure(found.node);
         renderAll();
         scheduleAutoSave();
@@ -5264,7 +5917,7 @@
         e.stopPropagation();
         const found = getTargetNodeForInspector();
         pushHistory();
-        found.node.emoji = '';
+        found.node.emoji = ''; delete found.node.icon;
         markNodeForRemeasure(found.node);
         dom.ctxEmojiPopover.classList.add('hidden');
         renderAll();
@@ -5307,7 +5960,7 @@
               ? 'style-tab-btn py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition'
               : 'style-tab-btn py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
           });
-          ['shape', 'color', 'font', 'emoji', 'data'].forEach(panel => {
+          ['shape', 'color', 'font', 'emoji', 'image', 'data'].forEach(panel => {
             document.getElementById(`tab-panel-${panel}`).classList.toggle('hidden', panel !== tab);
           });
         });
@@ -5505,6 +6158,32 @@
         scheduleAutoSave();
       });
 
+      if (dom.shapeSearchInput) dom.shapeSearchInput.addEventListener('input', e => {
+        state.shapeSearch = e.target.value;
+        renderBubbleShapesGallery();
+      });
+
+      document.getElementById('btn-apply-shape-subtree').addEventListener('click', () => {
+        const found = getTargetNodeForInspector();
+        const shape = found.node.shape || 'rounded';
+        pushHistory();
+        traverseAllTreeNodes(n => { n.shape = shape; markNodeForRemeasure(n); }, found.node);
+        renderAll();
+        scheduleAutoSave();
+        showToast('Bocadillo aplicado a la rama', 'success');
+      });
+
+      document.getElementById('btn-apply-font-subtree').addEventListener('click', () => {
+        const found = getTargetNodeForInspector();
+        const fam = found.node.fontFamily || 'Inter';
+        pushHistory();
+        traverseAllTreeNodes(n => { n.fontFamily = fam; markNodeForRemeasure(n); }, found.node);
+        ensureFontLoaded(fam).then(() => renderAll());
+        renderAll();
+        scheduleAutoSave();
+        showToast('Tipografía aplicada a la rama', 'success');
+      });
+
       document.querySelectorAll('.font-cat-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.fontCategory = btn.dataset.fontCat;
@@ -5559,7 +6238,7 @@
       document.getElementById('btn-clear-node-emoji').addEventListener('click', () => {
         const found = getTargetNodeForInspector();
         pushHistory();
-        found.node.emoji = '';
+        found.node.emoji = ''; delete found.node.icon;
         markNodeForRemeasure(found.node);
         renderAll();
         scheduleAutoSave();
@@ -5614,6 +6293,7 @@
           e.preventDefault();
           deleteSelectedNode();
         } else if (e.key === 'Escape') {
+          if (state.connectFromId) { cancelConnectMode(); return; }
           deselectCurrentNode();
           dom.templatesModal.classList.add('hidden');
           dom.mapsModal.classList.add('hidden');
